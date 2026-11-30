@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0110_save.json"
+const SAVE_PATH := "user://meatmaster_v0111_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -240,6 +240,9 @@ func _start_session() -> void:
 		_note("SAVE", "problem: " + load_problem)
 	var away := now() - last_tick
 	advance_time()
+	if not in_run and not wear_order().is_empty():
+		hands_dress()
+		_my_build_done_check()
 	smoked_away = _smoked_cuts
 	if away > 60.0:
 		_note("AWAY", "%s since the last session" % DebugLog.dur(away))
@@ -594,6 +597,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.11.0", "MalevolentMeatMaster_v0110", "meatmaster_v0110_save.json", 3, 3],
 	["v0.10.2", "MalevolentMeatMaster_v0102", "meatmaster_v0102_save.json", 3, 3],
 	["v0.10.1", "MalevolentMeatMaster_v0101", "meatmaster_v0101_save.json", 3, 3],
 	["v0.10.0", "MalevolentMeatMaster_v0100", "meatmaster_v0100_save.json", 3, 3],
@@ -746,13 +750,30 @@ func _old_save_path(entry: Array, n := 1) -> String:
 	return OS.get_user_data_dir().get_base_dir().path_join(str(entry[1])).path_join(file)
 
 
+## Whether an earlier build's save file holds real progress (so booting an intermediate build for a few
+## seconds without playing does not shadow an earlier career when importing).
+func _old_save_has_progress(path: String) -> bool:
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(path)) != OK or typeof(j.data) != TYPE_DICTIONARY:
+		return false
+	var d: Dictionary = j.data
+	if int(d.get("version", 3)) < 3:
+		return true
+	var st: Dictionary = d.get("stats", {}) if d.get("stats", {}) is Dictionary else {}
+	var leg: Dictionary = d.get("legacy", {}) if d.get("legacy", {}) is Dictionary else {}
+	return (int(st.get("runs", 0)) > 0 or int(d.get("cash", 0)) > 0
+		or int(leg.get("level", 0)) > 0 or int(leg.get("berries", 0)) > 0
+		or (d.get("crew", []) as Array).size() > 0 or (d.get("stash", []) as Array).size() > 7
+		or not (d.get("eightball", {}) as Dictionary).is_empty())
+
+
 ## The newest earlier save on this computer for slot n: {label, path, version}, or {} if none.
 func older_save(n := -1) -> Dictionary:
 	if n < 1:
 		n = slot
 	for e in OLD_SAVES:
 		var p := _old_save_path(e, n)
-		if FileAccess.file_exists(p):
+		if FileAccess.file_exists(p) and _old_save_has_progress(p):
 			return {"label": e[0], "path": p, "version": e[3]}
 	return {}
 
@@ -2995,7 +3016,9 @@ func upgrade_quality(uid: int) -> bool:
 		return false
 	it["quality"] = int(it["quality"]) + 1
 	var want: int = ItemDB.QUALITIES[it["quality"]]["affixes"][0]
-	while it["affixes"].size() < want:
+	if not it.has("affixes"):
+		it["affixes"] = []
+	while (it["affixes"] as Array).size() < want:
 		# v0.6.2 fix: was roll_affixes(4)[0], a Malevolent-strength roll at any quality
 		# that could also repeat an affix the part already had
 		var have := []
@@ -3005,8 +3028,8 @@ func upgrade_quality(uid: int) -> bool:
 		if extra.is_empty():
 			break
 		it["affixes"].append(extra)
-	if it["behavior"] == "":
-		it["behavior"] = roll_behavior(it["quality"])
+	if String(it.get("behavior", "")) == "":
+		it["behavior"] = roll_behavior(int(it["quality"]))
 	_note("REFINE", "quality up -> " + DebugLog.item(it))
 	_commit()
 	return true
@@ -5847,7 +5870,9 @@ func plan_my_swap(ad: Dictionary, may_raise := true) -> Dictionary:
 			ok = not fits or (_build_piece(pick, ad) and not _build_piece(cur, ad))
 			# v0.9.86: a piece behind in level still goes on as it is when the kit holds more with it by the score
 			# (a set piece that brings the set's next bonus, say); else it is raised to match, as before.
-			if ok and part_level(pick) < part_level(cur) and part_score(pick) <= Balance.SWAP_SCORE_SLACK:
+			# v0.11.1: keystones (T4, no half-step: max 450) and exotics (T5, no half-step: max 550) cannot reach a
+			# T5 Prime stand-in's 600, so a piece raised as far as its own ceiling allows (raise_step empty) also matches.
+			if ok and part_level(pick) < part_level(cur) and not raise_step(pick, {}, true).is_empty() and part_score(pick) <= Balance.SWAP_SCORE_SLACK:
 				ok = false
 				if may_raise:
 					var mp := match_plan(pick, part_level(cur))
@@ -5855,16 +5880,16 @@ func plan_my_swap(ad: Dictionary, may_raise := true) -> Dictionary:
 					_cost_add(all, mp["cost"])
 					if bool(mp["reaches"]) and _eb_affords(all, floor_cash):
 						spend = all
-						raise.append([int(pick["uid"]), part_level(cur)])
+						raise.append([int(pick["uid"]), int(mp["top_level"])])
 						ok = true
 		if ok:
 			eq[slot] = int(pick["uid"])
 	return {"eq": eq, "tanks": plan["tanks"], "before": plan["before"], "after": _power_with(eq, plan["tanks"]), "raise": raise}
 
 
-## What raising a part to a level takes (tier, the half-step, quality, temper): {reaches, steps, cost}.
+## What raising a part to a level takes (tier, the half-step, quality, temper): {reaches, steps, cost, top_level}.
 func match_plan(it: Dictionary, level: int) -> Dictionary:
-	var out := {"reaches": false, "steps": 0, "cost": {}}
+	var out := {"reaches": false, "steps": 0, "cost": {}, "top_level": 0}
 	if it.is_empty():
 		return out
 	var c: Dictionary = it.duplicate(true)
@@ -5877,7 +5902,8 @@ func match_plan(it: Dictionary, level: int) -> Dictionary:
 		_cost_add(out["cost"], st["cost"])
 		_raise_sim(c, st)
 		out["steps"] = int(out["steps"]) + 1
-	out["reaches"] = part_level(c) >= level
+	out["top_level"] = part_level(c)
+	out["reaches"] = part_level(c) >= level or raise_step(c, {}, true).is_empty()
 	return out
 
 
@@ -9319,6 +9345,8 @@ func _bank_run(result: Dictionary) -> void:
 		for key in raw:
 			var e: Array = raw[key]
 			raw_meat.append({"cut": key.split("@")[0], "qty": int(e[0]), "value": snappedf(float(e[1]) * meat_m, 0.001), "fresh": 1.0})
+			if int(e[0]) > 0:
+				book("cuts", int(e[0]), "runs")
 		result["order"] = _order_after_run([])
 		_gain_mutagen(int(result.get("mutagen", 0)), "runs")
 		var bp: String = result.get("blueprint", "")
@@ -9497,6 +9525,7 @@ func _sell_one(t: float, mult := 1.0) -> float:
 			chef["paid"] = int(chef.get("paid", 0)) + pay
 			stats["chef_paid"] = int(stats.get("chef_paid", 0)) + pay
 	stats["cuts_sold"] = int(stats["cuts_sold"]) + 1
+	book("cuts", -1, "meat sales")
 	sales_today += price
 	if fac != "":
 		var taste: Array = lot.get("taste", [0, 0, 0])
@@ -10567,6 +10596,8 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 		var qty := int(round(int(haul["raw"][cut]) * haul_m))
 		var value := snappedf(float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat) * econ_mult("meat"), 0.01)
 		raw_meat.append({"cut": cut, "qty": qty, "value": value, "fresh": 1.0})
+		if qty > 0:
+			book("cuts", qty, "crew trips")
 		rep["cuts"] = int(rep["cuts"]) + qty
 		rep["meat_value"] = float(rep["meat_value"]) + qty * value
 	for m in haul["mats"]:
@@ -13709,8 +13740,21 @@ func remove_goal_at(i: int, which := "eb") -> void:
 	st.remove_at(i)
 	if goal_kind(g) == "gear":
 		_order_loadout_left(g, false)          # v0.9.38: as CANCEL ORDER does (X left it behind, marked as matched)
-		if String(eightball.get("wear", "")) == String(g.get("ad", "")):
-			eightball["wear"] = ""
+		if not is_cat_list(which) and int(g.get("for", 0)) == 0 and String(eightball.get("wear", "")) == String(g.get("ad", "")):
+			var next_id := ""
+			for o in st:
+				if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0 and not goal_paused(o):
+					next_id = String(o.get("ad", ""))
+					break
+			eightball["wear"] = next_id
+			eightball["done_told"] = ""
+			if next_id != "":
+				_mark_build_since(next_id)
+				equip_mode = "build:" + next_id
+				_note("EIGHTBALL", "MY BUILD: %s" % String(BuildAds.get_ad(next_id).get("product", next_id)))
+				hands_dress()
+			elif equip_mode.begins_with("build:"):
+				equip_mode = "order"
 		release_order_locks()
 	_commit()
 

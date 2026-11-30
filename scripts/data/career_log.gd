@@ -326,8 +326,10 @@ static func economy(L: PackedStringArray) -> void:
 		var have := resource_now(res)
 		var e := float(t["earned"])
 		var sp := float(t["spent"])
-		L.append("  %-16s %12s %12s %12s %10s %6.0f%%  from %s" % [resource_name(res), UITheme.grouped(int(e)), UITheme.grouped(int(sp)),
-			UITheme.grouped(int(have)), UITheme.grouped(int(t["capped"])), 100.0 * sp / maxf(1.0, e), _shares(t["in"], e)])
+		var pct_s := ("%6.0f%%" % minf(999.0, 100.0 * sp / e)) if e > 0.0 else "      -"
+		var from_s := ("from " + _shares(t["in"], e)) if e > 0.0 else "from -"
+		L.append("  %-16s %12s %12s %12s %10s %s  %s" % [resource_name(res), UITheme.grouped(int(e)), UITheme.grouped(int(sp)),
+			UITheme.grouped(int(have)), UITheme.grouped(int(t["capped"])), pct_s, from_s])
 		if sp > 0.0:
 			L.append("  %-16s %12s %12s %12s %10s %7s  to   %s" % ["", "", "", "", "", "", _shares(t["out"], sp)])
 
@@ -354,6 +356,8 @@ static func resource_name(res: String) -> String:
 			return "Mutagen"
 		"favor":
 			return "favor"
+		"cuts":
+			return "meat cuts"
 	if WorldDB.MATERIALS.has(res):
 		return String(WorldDB.MATERIALS[res]["name"])
 	if ExoticDB.MATERIALS.has(res):
@@ -378,6 +382,8 @@ static func resource_now(res: String) -> float:
 			for k in G.favor:
 				f += float(G.favor[k])
 			return f
+		"cuts":
+			return float(G.raw_count() + G.sauced_count() + G.smoker_count() + G.cooked_count())
 	if G.mats.has(res):
 		return float(G.mats[res])
 	if ExoticDB.MATERIALS.has(res):
