@@ -76,6 +76,13 @@ func _ready() -> void:
 	_eye_row.add_theme_font_size_override("font_size", 14)
 	_eye_row.pressed.connect(_select.bind({"kind": "overseer"}))
 	_strip.add_child(_eye_row)
+	var broker_row := UITheme.button("SALVAGE BROKER (◆ → MATS)")
+	broker_row.name = "BrokerRow"
+	broker_row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	broker_row.custom_minimum_size = Vector2(0, 29)
+	broker_row.add_theme_font_size_override("font_size", 14)
+	broker_row.pressed.connect(_select.bind({"kind": "dev", "id": "shed"}))
+	_strip.add_child(broker_row)
 	_build_spots()
 	eye = OverseerEye.new()
 	eye.name = "OverseerEye"
@@ -315,8 +322,15 @@ func select(sel: Dictionary) -> void:
 
 func _select(sel: Dictionary) -> void:
 	if sel["kind"] == "shoggoth":
+		if hub != null and "kitchen_tab" in hub and hub.kitchen_tab != null:
+			hub.show_tab(hub.TAB_KITCHEN)
+			hub.kitchen_tab.show_sub("MEAT")
+			return
 		kitchen.sub = "MEAT"
 		sel = {"kind": "kitchen"}
+	elif sel["kind"] == "kitchen" and hub != null and "kitchen_tab" in hub and hub.kitchen_tab != null and is_visible_in_tree():
+		hub.show_tab(hub.TAB_KITCHEN)
+		return
 	_sel = sel
 	Sfx.play("ui_click", -10.0)
 	_scroll.scroll_vertical = 0
@@ -491,11 +505,16 @@ func _still_panel(i: int) -> void:
 	_panel.stat("Tank capacity (before mods)", "%d units" % int(cap))
 	_panel.stat("Stack dmg / burn", "%.2f / x%.1f" % [fd["dmg"], fd["burn"]])
 	_panel.stat("vs H / S / A", "x%.1f / x%.1f / x%.1f" % [fd["mult_health"], fd["mult_shield"], fd["mult_armor"]])
+	if lvl > Balance.STILL_OVERCLOCK_FROM:
+		var oc := lvl - Balance.STILL_OVERCLOCK_FROM
+		_panel.stat("Still Overclock", "+%d%% dmg & +%d%% reaction power" % [int(round(oc * Balance.STILL_OVERCLOCK_POTENCY * 100.0)), int(round(oc * Balance.STILL_OVERCLOCK_REACT * 100.0))], UITheme.GOOD)
 	if lvl < Balance.STILL_MAX_LEVEL:
-		var txt := "UPGRADE STILL (+%.1f REGEN" % Balance.STILL_REGEN_PER_LEVEL + (", OPENS SLOT %d)" % (lvl + 1) if lvl < 4 else ")")
+		var txt := ("OVERCLOCK STILL (+%.1f REGEN, +%.1f%% DMG & REACT)" % [Balance.STILL_REGEN_PER_LEVEL, Balance.STILL_OVERCLOCK_POTENCY * 100.0]) if lvl >= Balance.STILL_OVERCLOCK_FROM \
+			else ("UPGRADE STILL (+%.1f REGEN" % Balance.STILL_REGEN_PER_LEVEL + (", OPENS SLOT %d)" % (lvl + 1) if lvl < 4 else ")"))
 		_panel.action(txt, GameState.still_upgrade_cost(i), _upgrade_still.bind(i))
 	if tl < Balance.TANK_LEVEL_MAX:
-		_panel.action("BIGGER TANK (+%d%% CAPACITY)" % int(Balance.STILL_TANK_PER_LEVEL * 100), GameState.tank_upgrade_cost(i), _upgrade_tank.bind(i))
+		var ttxt := ("OVERCLOCK TANK (+%d%% CAPACITY)" if tl >= Balance.STILL_OVERCLOCK_FROM else "BIGGER TANK (+%d%% CAPACITY)") % int(Balance.STILL_TANK_PER_LEVEL * 100)
+		_panel.action(ttxt, GameState.tank_upgrade_cost(i), _upgrade_tank.bind(i))
 	_panel.sep()
 	_panel.note("ATTACHMENTS (ONLY AFFECT %s)" % String(fd["name"]).to_upper(), UITheme.ACCENT)
 	for sub in 4:
@@ -529,10 +548,33 @@ func _device_panel(id: String) -> void:
 	_panel.header(u["name"], UITheme.ACCENT, u["icon"], "level %d/%d" % [lvl, GameState.upgrade_max(id)])
 	match id:
 		"shed":
-			_panel.stat("Storage per material", str(GameState.mat_cap()))
+			_panel.stat("Storage per material", UITheme.grouped(GameState.mat_cap()))
 			for m in WorldDB.MAT_ORDER:
-				_panel.stat(WorldDB.MATERIALS[m]["name"], "%d / %d" % [int(GameState.mats[m]), GameState.mat_cap()], Color(WorldDB.MATERIALS[m]["color"]))
-			_panel.note("A RUN'S HAUL CAN OVERFILL THE SHED; THE SALVAGE YARD AND CATS STOP AT THE CAP.")
+				_panel.stat(WorldDB.MATERIALS[m]["name"], "%s / %s" % [UITheme.grouped(int(GameState.mats[m])), UITheme.grouped(GameState.mat_cap())], Color(WorldDB.MATERIALS[m]["color"]))
+			_panel.note("LEVELS 1-8 ADD +350, LEVELS 9-14 ADD +2,500, AND DEEP VAULT LEVELS 15-24 ADD +15,000 PER MATERIAL.")
+			_panel.sep()
+			_panel.header("Salvage Broker", UITheme.CASH, "icon_sprinkles", "%s per unit · fills up to Shed cap" % UITheme.money(Balance.BROKER_PRICE))
+			for m in WorldDB.MAT_ORDER:
+				var mname := String(WorldDB.MATERIALS[m]["name"]).to_upper()
+				var space := GameState.broker_space(m)
+				var brow := HBoxContainer.new()
+				brow.name = "Broker_" + m
+				brow.add_theme_constant_override("separation", 4)
+				_panel.add_child(brow)
+				var ml := UITheme.label(mname, 14, Color(WorldDB.MATERIALS[m]["color"]))
+				ml.custom_minimum_size = Vector2(120, 0)
+				brow.add_child(ml)
+				for qty_pair in [[100, "+100"], [1000, "+1,000"], [space, "FILL"]]:
+					var q := int(qty_pair[0])
+					var bb := UITheme.button("%s (%s)" % [qty_pair[1], UITheme.money(GameState.broker_price(maxi(1, q)))])
+					bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					bb.custom_minimum_size = Vector2(0, 32)
+					bb.add_theme_font_size_override("font_size", 13)
+					bb.disabled = q <= 0 or not GameState.can_buy_broker(m, q)
+					bb.pressed.connect(func():
+						if GameState.buy_broker_mat(m, maxi(1, GameState.broker_space(m)) if qty_pair[1] == "FILL" else q) > 0:
+							Sfx.play("buy", -6.0))
+					brow.add_child(bb)
 		"yard":
 			for m in WorldDB.MAT_ORDER:
 				_panel.stat("%s / hour" % String(WorldDB.MATERIALS[m]["name"]), "%d   (%d / %d stored)" % [int(GameState.vat_rate(lvl)), int(GameState.mats[m]), GameState.mat_cap()], Color(WorldDB.MATERIALS[m]["color"]))
@@ -540,7 +582,9 @@ func _device_panel(id: String) -> void:
 		"catnip":
 			_panel.stat("A cat arrives every", "%.1f s" % GameState.cat_interval())
 			_panel.stat("Cats waiting", "%d / %d" % [GameState.cat_queue.size(), GameState.cat_queue_cap()])
-			_panel.note("HIGH-FIVE THEM AT THE CAT COUNTER ON THE RIGHT.")
+			_panel.note("HIGH-FIVE OR HIRE CATS ON THE DEDICATED CATS TAB.")
+			if hub != null:
+				_panel.action("OPEN CATS TAB", {}, func(): hub.show_tab(hub.TAB_CATS), true, "icon_cat")
 	_panel.sep()
 	_panel.upgrade_row(id)
 
@@ -590,7 +634,7 @@ func _garage_panel() -> void:
 	if GameState.smoker_count() > 0:
 		_panel.action("UNLOAD SMOKER", {}, _unload_smoker)
 	_panel.sep()
-	for id in ["smoker", "engine", "counter"]:
+	for id in ["smoker", "engine", "counter", "plating", "vitality", "winch"]:
 		_panel.upgrade_row(id)
 
 

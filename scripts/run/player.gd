@@ -38,11 +38,14 @@ func setup(lo: Dictionary) -> void:
 
 
 func _ready() -> void:
+	if RunController.sim:
+		set_process_unhandled_input(false)
 	rig = GunRig.new()
 	add_child(rig)
 	var parts := {}
+	var lo_parts: Dictionary = loadout.get("parts", {})
 	for slot in ItemDB.SLOTS:
-		var it := GameState.find_item(int(GameState.equipped.get(slot, 0)))
+		var it: Dictionary = lo_parts.get(slot, {}) if lo_parts.has(slot) else GameState.find_item(int(GameState.equipped.get(slot, 0)))
 		if not it.is_empty():
 			parts[slot] = {"base": it["base"]}
 	var fuels := []
@@ -67,7 +70,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not alive:
 		return
-	_update_aim(delta)
+	if thrower == null or thrower.bot_trigger < 0:
+		_update_aim(delta)
 	if temp_max > 0.0:
 		if _armor_wait > 0.0:
 			_armor_wait -= delta

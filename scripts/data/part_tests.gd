@@ -46,6 +46,68 @@ static func _same_job(a: Dictionary, b: Dictionary) -> bool:
 		and not GameState._is_keystone(b) and not GameState.is_exotic(b)
 
 
+## Canonical duplicate group key: plain lane parts group by (slot, lane) across tiers;
+## Set pieces, Keystones, and Exotics group by exact item base.
+static func item_group_key(it: Dictionary) -> String:
+	var G := GameState
+	var base := str(it.get("base", ""))
+	if G._is_keystone(it) or G.is_exotic(it) or G.item_set(it) != "":
+		return "base:" + base
+	return "lane:%s:%s" % [G.item_slot(it), G.item_lane(it)]
+
+
+static func _dup_better(a: Dictionary, b: Dictionary) -> bool:
+	var G := GameState
+	if G.item_tier(a) != G.item_tier(b):
+		return G.item_tier(a) > G.item_tier(b)
+	if G.item_plus(a) != G.item_plus(b):
+		return G.item_plus(a)
+	if int(a.get("quality", 0)) != int(b.get("quality", 0)):
+		return int(a.get("quality", 0)) > int(b.get("quality", 0))
+	if G.temper_level(a) != G.temper_level(b):
+		return G.temper_level(a) > G.temper_level(b)
+	var eq_a := G.is_equipped(int(a.get("uid", -1)))
+	var eq_b := G.is_equipped(int(b.get("uid", -1)))
+	if eq_a != eq_b:
+		return eq_a
+	var lo_a := G.in_loadout(int(a.get("uid", -1)))
+	var lo_b := G.in_loadout(int(b.get("uid", -1)))
+	if lo_a != lo_b:
+		return lo_a
+	return int(a.get("uid", 0)) > int(b.get("uid", 0))
+
+
+static var _dup_cache_sig := ""
+static var _dup_best_uids := {}
+
+## True when at least one other item in the same canonical group beats (or ties & outranks) this item,
+## i.e. selects all duplicates excluding the single highest-tier / best copy of each item.
+static func is_duplicate_worse(it: Dictionary) -> bool:
+	if it.is_empty():
+		return false
+	var G := GameState
+	var sig := "%d|%d|%d" % [G._rev, G.stash.size(), G.equipped.hash()]
+	if sig != _dup_cache_sig:
+		_dup_cache_sig = sig
+		_dup_best_uids = {}
+		var best_by_group := {}
+		var counts := {}
+		for o in G.stash:
+			var gk := item_group_key(o)
+			counts[gk] = int(counts.get(gk, 0)) + 1
+			if not best_by_group.has(gk) or _dup_better(o, best_by_group[gk]):
+				best_by_group[gk] = o
+		for gk in best_by_group:
+			if int(counts.get(gk, 0)) > 1:
+				_dup_best_uids[int(best_by_group[gk]["uid"])] = gk
+			else:
+				_dup_best_uids[-int(best_by_group[gk]["uid"])] = gk
+	var uid := int(it.get("uid", -1))
+	if _dup_best_uids.has(uid) or _dup_best_uids.has(-uid):
+		return false
+	return true
+
+
 static func _holds(c: Dictionary, it: Dictionary, wanted: Array) -> bool:
 	var G := GameState
 	var v = c["v"]
@@ -122,6 +184,8 @@ static func _holds(c: Dictionary, it: Dictionary, wanted: Array) -> bool:
 				if int(o["uid"]) != int(it.get("uid", -1)) and _same_job(it, o) and rank(o, wanted) >= mine:
 					n += 1
 			return n >= int(v)
+		"dup_worse":
+			return is_duplicate_worse(it)
 		"loadout":
 			for l in G.loadouts:
 				var cur := G.find_item(int((l["parts"] as Dictionary).get(G.item_slot(it), 0)))

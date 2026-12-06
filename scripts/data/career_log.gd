@@ -279,7 +279,7 @@ static func _now(L: PackedStringArray) -> void:
 		keys += 1 if ItemDB.part_def(it.get("base", "")).has("keystone") else 0
 		locked += 1 if G.is_locked(it) else 0
 	var tt := []
-	for t in range(0, 5):
+	for t in range(0, TierTable.TOP + 1):
 		if by_tier.has(t):
 			tt.append("T%d %d" % [t, int(by_tier[t])])
 	var qq := []
@@ -364,6 +364,8 @@ static func resource_name(res: String) -> String:
 		return String(ExoticDB.MATERIALS[res]["name"])
 	if WorldDB.INGREDIENTS.has(res):
 		return String(WorldDB.INGREDIENTS[res]["name"])
+	if RecipeDB.has(res):
+		return RecipeDB.mat_name(res)
 	return res
 
 
@@ -388,6 +390,8 @@ static func resource_now(res: String) -> float:
 		return float(G.mats[res])
 	if ExoticDB.MATERIALS.has(res):
 		return float(G.exo_mats.get(res, 0))
+	if RecipeDB.has(res):
+		return float(G.named_count(res))
 	return float(G.ingredients.get(res, 0))
 
 

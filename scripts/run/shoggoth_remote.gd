@@ -16,6 +16,7 @@ signal toggled(on: bool)
 
 var run: RunController
 var bot: LabBot
+var crew_cfg: Dictionary = {}
 var on := false
 var t_on := 0.0                      # seconds it drove
 var t_total := 0.0                   # seconds of the run (not counting pauses)
@@ -52,16 +53,25 @@ func setup(r: RunController, start_on: bool) -> void:
 
 ## The threat it starts the truck at, from the settings as they stand.
 func set_truck() -> void:
-	truck_at = GameState.run_truck_at(run.dest_id)       # v0.8.4: AUTO, less an 8-Ball goal's threat cut
-	# v0.9.73: AUTO on a build it knows nothing of is the sheet's estimate, and only until the build beats a boss
-	_cold = GameState.remote_auto_cold() and truck_at > 0.0 and is_equal_approx(truck_at, GameState.remote_auto_trigger(run.dest_id))
-	var started := maxf(float(run.start_threat), RunController.sim_start_threat if RunController.sim else 0.0)      # (a lab run starts by sim_start_threat)
+	if not crew_cfg.is_empty():
+		var mode := String(crew_cfg.get("truck_mode", "hurt"))
+		if mode == "hurt":
+			truck_at = 0.0
+			_cold = false
+		elif mode == "threat":
+			truck_at = maxf(1.0, float(crew_cfg.get("truck_at", 10.0)))
+			_cold = false
+		else:
+			truck_at = GameState.remote_auto_trigger_for_lo(run.lo, run.dest_id)
+			_cold = GameState.remote_auto_cold_for_lo(run.lo, run.dest_id) and truck_at > 0.0
+	else:
+		truck_at = GameState.run_truck_at(run.dest_id)       # v0.8.4: AUTO, less an 8-Ball goal's threat cut
+		# v0.9.73: AUTO on a build it knows nothing of is the sheet's estimate, and only until the build beats a boss
+		_cold = GameState.remote_auto_cold() and truck_at > 0.0 and is_equal_approx(truck_at, GameState.remote_auto_trigger(run.dest_id))
+	var started := float(run.start_threat) if not crew_cfg.is_empty() else maxf(float(run.start_threat), RunController.sim_start_threat if RunController.sim else 0.0)
 	if truck_at > 0.0 and started > 0.0:
 		truck_at = maxf(truck_at, started + 2.0)      # v0.7.7: never the moment a START THREAT run begins
 		if _cold:
-			# a run that starts deep meets its first boss, or it would never learn what the build can do
-			# v0.9.76: the run's own first beat. A run that starts on a boss level meets no boss there (the next comes a
-			# beat on): it was counted as one, so such a run left a threat short of any boss and the build never learned.
 			var first := float(BossDB.next_beat(int(floor(started))))
 			if first > 0.0:
 				truck_at = maxf(truck_at, first + COLD_PAST_BOSS)
@@ -96,9 +106,10 @@ func share() -> float:
 func tax(qty: int) -> int:
 	if not on:
 		return qty
+	var rate := float(crew_cfg.get("remote_tax", Balance.REMOTE_TAX)) if not crew_cfg.is_empty() else Balance.REMOTE_TAX
 	var keep := 0
 	for i in qty:
-		_tax_acc += Balance.REMOTE_TAX
+		_tax_acc += rate
 		if _tax_acc >= 1.0 - 1e-6:
 			_tax_acc -= 1.0
 			eaten += 1
@@ -290,7 +301,7 @@ func boss_lost() -> bool:
 	var p := run.player
 	var blows := ceilf(float(p.hp) + p.temp_hp)
 	var pig_time := boss_eta() + blows * Balance.BITE_EVERY
-	if pig_time > Balance.EXTRACTION_TIME + Balance.REMOTE_BOSS_MARGIN:
+	if pig_time > GameState.extraction_time() + Balance.REMOTE_BOSS_MARGIN:
 		return false
 	var rate := known_rate()
 	if rate > 0.0:

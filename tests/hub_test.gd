@@ -49,7 +49,7 @@ func _run() -> void:
 	# deterministic tour first
 	var pt: ProductionTab = hub.production_tab
 	hub.show_tab(hub.TAB_PRODUCTION)
-	var sels := [{"kind": "garage"}, {"kind": "pantry"}, {"kind": "shoggoth"}, {"kind": "farm"}]
+	var sels := [{"kind": "garage"}, {"kind": "pantry"}, {"kind": "farm"}]
 	for i in WorldDB.PLOT_COUNT:
 		sels.append({"kind": "plot", "i": i})
 	for id in ["shed", "yard", "catnip"]:
@@ -61,10 +61,12 @@ func _run() -> void:
 		pt.workbench.sub = s
 		pt.select({"kind": "workbench"})
 		await _frames(1)
+	hub.show_tab(hub.TAB_KITCHEN)
 	for s in KitchenPanel.SUBS:
-		pt.kitchen.sub = s
-		pt.select({"kind": "kitchen"})
+		hub.kitchen_tab.show_sub(s)
 		await _frames(1)
+	hub.show_tab(hub.TAB_CATS)
+	await _frames(1)
 	hub.show_tab(hub.TAB_MAP)
 	for d in WorldDB.DEST_ORDER:
 		hub.map_tab._select(d)
@@ -88,14 +90,17 @@ func _run() -> void:
 	await _frames(2)
 	for e in GameState.crew:
 		hub.crew_tab.select(int(e["id"]))
-		await _frames(1)             # (v0.9.29: no part picker; the planner is the one side)
+		await _frames(1)
+	for vw in CrewTab.VIEWS:
+		hub.crew_tab.show_view(vw)
+		await _frames(1)
 	print("tour ok")
 	# monkey clicking
 	var done := 0
 	var tab_switches := 0
 	while done < clicks:
 		if rng.randf() < 0.08:
-			hub.show_tab(rng.randi_range(0, 5))
+			hub.show_tab(rng.randi_range(0, GameState.TAB_ORDER.size() - 1))
 			tab_switches += 1
 			await _frames(2)
 			continue
@@ -148,9 +153,9 @@ func _run() -> void:
 			if worn.has(uid):
 				twice += 1
 			worn[uid] = true
-	print("crew ok: %d cats, %d trips, parts worn twice: %d" % [g.crew.size(), g.crew.reduce(func(a, e): return a + int(e["trips"]), 0), twice])
-	if twice > 0:
-		print("FAIL a part is worn by two fighters")
+	if GameState.crew_sim != null:
+		GameState.crew_sim.clear_all()
+	print("crew ok: %d cats, %d trips, shared parts: %d" % [g.crew.size(), g.crew.reduce(func(a, e): return a + int(e["trips"]), 0), twice])
 	print("HUB TEST DONE")
 	if _settings_backup != null:
 		var f := FileAccess.open(Settings.PATH, FileAccess.WRITE)

@@ -1112,10 +1112,10 @@ static func _smokehouse() -> String:
 	for c in Balance.TEMPER_CASH_TABLE:
 		tcosts.append(UITheme.grouped(int(c)))
 		tsum += int(c)
-	L.append("  - **Temper** a part, +1 to +%d: each level lifts its primary stat, its lane's benefit lines and its affix rolls (+%s for the first level, a little less each level after, ×%s at +%d). Tempering is spread over the tiers: A tier 2 part holds +%d, tier 3 +%d, tier 4 +%d, tier 5 +%d (a keystone goes by the top tier you can build, an exotic is tier 5), at any quality. A level's Sprinkles, +1 to +%d: ◆%s. That is ◆%s a part. Each level also costs %d × n of the slot's material and %d × %s^(n-1) × 10 Chemicals. A tempered part shows +n after its name. The hands temper a part before its next tier step when the temper costs less Sprinkles, and before they work its rolls." % [
-		Balance.TEMPER_MAX, _p(float(Balance.TEMPER_GAIN[0]), false), _n(snappedf(1.0 + tg, 0.001)), Balance.TEMPER_MAX,
-		int(Balance.TEMPER_TIER_CAP[2]), int(Balance.TEMPER_TIER_CAP[3]), int(Balance.TEMPER_TIER_CAP[4]), int(Balance.TEMPER_TIER_CAP[5]),
-		Balance.TEMPER_MAX, ", ".join(PackedStringArray(tcosts)), UITheme.grouped(tsum),
+	L.append("  - **Temper** a part, +1 to +%d (and up to +%d on Tier 5 parts with **Master Anvil**): each level lifts its primary stat, its lane's benefit lines and its affix rolls (+%s for the first level, ×%s at +%d). Tempering is spread over the tiers: tier 2 holds +%d, tier 3 +%d, tier 4 +%d, tier 5 +%d (plus +1 per Master Anvil level up to +%d). Keystones also forge to T5 and take the + half-step. A level's Sprinkles, +1 to +%d: ◆%s (◆%s total to +%d). Each level also costs %d × n of the slot's material and %d × %s^(n-1) × 10 Chemicals." % [
+		Balance.TEMPER_MAX, Balance.TEMPER_ANVIL_MAX, _p(float(Balance.TEMPER_GAIN[0]), false), _n(snappedf(1.0 + tg, 0.001)), Balance.TEMPER_ANVIL_MAX,
+		int(Balance.TEMPER_TIER_CAP[2]), int(Balance.TEMPER_TIER_CAP[3]), int(Balance.TEMPER_TIER_CAP[4]), int(Balance.TEMPER_TIER_CAP[5]), Balance.TEMPER_ANVIL_MAX,
+		Balance.TEMPER_ANVIL_MAX, ", ".join(PackedStringArray(tcosts)), UITheme.grouped(tsum), Balance.TEMPER_ANVIL_MAX,
 		Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN, _n(Balance.TEMPER_MUTAGEN_STEP)])
 	L.append("")
 	L.append("### The yard and the shack")
@@ -1129,8 +1129,8 @@ static func _smokehouse() -> String:
 	L.append("")
 	L.append("- **The second band**. The Kitchen, Pantry, Storage Shed, the Salvage Yard, the Catnip Plant, the Smoker, the Serving Counter and the Bigger Counter go %d levels past their base max at steep prices: level max+k costs the base max level's ◆ × %s × %s^(k-1), plus %d × k of each of the building's materials. Each level does what the building's levels always did (the Shed adds %d storage a level there, the Pantry %d, the Salvage Yard %d of each material an hour; the Kitchen's levels 9 and 10 raise the taste ceiling). The Overseer buys them too." % [
 		WorldDB.BAND_LEVELS, _n(WorldDB.BAND_CASH_MULT), _n(WorldDB.BAND_CASH_STEP), WorldDB.BAND_MAT_PER_LEVEL, Balance.MAT_CAP_PER_SHED_BAND, Balance.ING_CAP_PER_PANTRY_BAND, int(Balance.VAT_PER_BAND_LEVEL)])
-	L.append("- **Storage**. Each material holds %d, +%d per Storage Shed level, and each ingredient %d, +%d per Pantry level. Runs, crew trips, scrapping, cats and vats all stop at these: what doesn't fit is **sold** for %s Sprinkles a unit of material and %s an ingredient (the result screen says STORAGE FULL). What you already hold past a cap is kept." % [
-		Balance.MAT_CAP_BASE, Balance.MAT_CAP_PER_SHED, Balance.ING_CAP_BASE, Balance.ING_CAP_PER_PANTRY, _n(Balance.OVERFLOW_MAT_PRICE), _n(Balance.OVERFLOW_ING_PRICE)])
+	L.append("- **Storage & Salvage Broker**. Each material holds %d, +%d per Storage Shed level (+%d in levels 9–14, +%d in deep vault levels 15–24), and each ingredient %d, +%d per Pantry level. At the **Salvage Broker** (Stills > Storage Shed and Craft > Materials), excess Energy Sprinkles buy Scrap Metal, Mutant Bits or Chemicals directly at ◆%d per unit up to your Shed cap. What overflows storage is sold for %s Sprinkles per material and %s per ingredient." % [
+		Balance.MAT_CAP_BASE, Balance.MAT_CAP_PER_SHED, Balance.MAT_CAP_PER_SHED_BAND, Balance.MAT_CAP_PER_SHED_DEEP, Balance.ING_CAP_BASE, Balance.ING_CAP_PER_PANTRY, Balance.BROKER_PRICE, _n(Balance.OVERFLOW_MAT_PRICE), _n(Balance.OVERFLOW_ING_PRICE)])
 	L.append("")
 	L.append("### While you're away")
 	L.append("Brewing, the vats, spoilage, fatigue, cats, the smoker, sales and crew trips all run on real time and catch up when you come back.")
@@ -1143,7 +1143,7 @@ static func _cats() -> String:
 	L.append("- Stray cats line up at the counter, one every %d s (%s faster per Catnip Plant level). Up to %d wait in line, +%d per Bigger Counter level." % [int(Balance.CAT_INTERVAL), _p(Balance.CATNIP_SPEED_PER_LEVEL, false), Balance.CAT_QUEUE_BASE, Balance.CAT_QUEUE_PER_LEVEL])
 	L.append("- **Coming next**. The counter shows the next %d coats on their way, rolled ahead, so a Blue or a Cinder cat coming up is something to wait for (RARE!). Switching lures re-rolls them." % Balance.CAT_COMING)
 	L.append("- **High five** the cat at the front for what it brings, or **hire** it for your crew.")
-	L.append("- **High-Five Machine** (%s for the first level, three levels, at the counter): high-fives the cat at the front by itself, offline too: at half the rate cats arrive, three quarters at level 2, as fast as they come at level 3. Its high fives pay the plain amount; yours pay %d%% more. Coats you pick are **set aside on its shelf** (up to %d), where a click sends one to the front of the line to high-five or hire; it stops only when the shelf is full. There is no off switch." % [_cost(Balance.scale_cash(WorldDB.cost_at(WorldDB.UPGRADES["five_machine"]["cost"], 0), Balance.UPGRADE_COST_MULT)), int(round((Balance.CAT_HAND - 1.0) * 100.0)), Balance.CAT_SHELF])
+	L.append("- **High-Five Machine** (%s for the first level, three levels, on the CATS tab): high-fives the cat at the front by itself, offline too: at half the rate cats arrive, three quarters at level 2, as fast as they come at level 3. Its high fives pay the plain amount; yours pay %d%% more. You can **pause or resume** the machine at any time on the CATS or 8-BALL tabs, and coats you pick are **set aside on its shelf** (up to %d), stopping when the shelf is full." % [_cost(Balance.scale_cash(WorldDB.cost_at(WorldDB.UPGRADES["five_machine"]["cost"], 0), Balance.UPGRADE_COST_MULT)), int(round((Balance.CAT_HAND - 1.0) * 100.0)), Balance.CAT_SHELF])
 	L.append("- **What a high five pays**. Every coat has a small table and pays one line of it. A common cat pays about %d%% of what a run brings: Sprinkles against what your runs' meat sells for, materials against what your runs bank (a moving average of your runs, at its highest so far, so it keeps pace with you and never drops). Ingredients, favor and exotic material grow with your best threat. Material over the Shed's cap is sold, as everywhere." % int(round(Balance.CAT_SHARE * 100.0)))
 	for c in WorldDB.CATS:
 		L.append("  - **%s** (%s%s): %s." % [WorldDB.CATS[c]["name"], _p(float(WorldDB.CATS[c]["weight"]) / 113.0, false), ", rare" if WorldDB.CATS[c].get("rare", false) else "", GameState.cat_reward_name(c).to_lower()])
@@ -1166,20 +1166,12 @@ static func _cats() -> String:
 	var hc := []
 	for c in Balance.CREW_HIRE_COSTS:
 		hc.append(_money(float(c)))
-	L.append("- Hire up to **%d cats** off the counter: %s for the first, second and third. Its coat is its knack (table above)." % [Balance.CREW_MAX, ", ".join(PackedStringArray(hc))])
-	L.append("- **Cats wear no parts**. A cat's strength on its trips is three things: the **Crew Training** building at the cat counter (every cat holds threat %s + %s a level, to %s at level %d; the Overseer's cat counter group buys it), its coat's knack, and a **trait** it rolls when hired, shown on its card and the Crew tab:" % [
-		_n(Balance.CREW_HOLD_BASE), _n(Balance.CREW_HOLD_PER_LEVEL), _n(Balance.CREW_HOLD_BASE + Balance.CREW_HOLD_PER_LEVEL * int(WorldDB.UPGRADES["crew"]["max"])), int(WorldDB.UPGRADES["crew"]["max"])])
+	L.append("- Hire up to **%d cats** off the counter: %s. Its coat is its knack (table above)." % [Balance.CREW_MAX, ", ".join(PackedStringArray(hc))])
+	L.append("- **Live Off-Screen Shoggoth Runs & Shared Gear**. Each Crew cat runs the full headless Shoggoth combat simulation off-screen with **100%% identical combat stats to the player**, using any parts, fuels and armors in your stash simultaneously with you and the other cats (zero item locking!). **Crew Training**, coat knacks, and cat traits boost non-combat perks (haul share, faster between-run turnaround, lower Shoggoth meat tax) so cat combat telemetry remains a true 1:1 build test:")
 	for t in WorldDB.TRAIT_ORDER:
 		L.append("  - **%s**: %s." % [WorldDB.CREW_TRAITS[t]["name"], WorldDB.CREW_TRAITS[t]["text"]])
-	L.append("  Builds are yours alone: an order is never for a cat, and parts an older save's cats wore are back in the stash.")
-	var mins := []
-	for m in Balance.CREW_TRIP_MINUTES:
-		mins.append(("%d minutes" % int(m)) if int(m) < 60 else ("%d hour%s" % [int(m) / 60, "" if int(m) == 60 else "s"]))
-	L.append("- **Expeditions:** send a cat to an open destination at a threat up to your best, for %s. It fights on its own (also with the game closed) and brings home meat, Scrap, Bits, Chemicals, ingredients and elite Chemicals as a run would, and **named materials by the hour**: each hour out %s of the place's material and %s mutant materials of the kinds that live there, twice that from threat %d. No trophies and no Black Ichor: a cat fights no boss (a hired Cinder cat is the exception for trophies). Longer trips bring more meat, but less a minute." % [", ".join(PackedStringArray(mins)), _n(RecipeDB.CAT_PLACE_HOUR), _n(RecipeDB.CAT_MUTANT_HOUR), int(RecipeDB.DEPTH[0][0])])
-	L.append("- The planner shows the threat the cat should hold there, the **odds** of a clean trip (%s to %s) and the expected haul. A trip that goes wrong brings home %s to %s of the haul, and the cat rests for a while (%s of the trip, at least %d minutes)." % [
-		_p(Balance.CREW_ODDS_MIN, false), _p(Balance.CREW_ODDS_MAX, false), _p(Balance.CREW_FAIL_HAUL_MIN, false), _p(Balance.CREW_FAIL_HAUL_MAX, false), _p(Balance.CREW_REST_FRAC, false), int(Balance.CREW_REST_MIN / 60.0)])
-	L.append("- **RECALL** brings a cat home early with a quarter of the haul.")
-	L.append("- The **chef cat** is a separate hire, in Production > Kitchen > CHEF (see Meat, sauce and selling).")
+	L.append("- **Build Compare & Telemetry**: On the CREW tab (`Roster & Live Runs`, `Cat Kit & Rules`, `Build Compare`), compare up to 6 builds side-by-side on max threat held, peak & sustained combat DPS, boss kills, and damage channel shares while banking real run drops and raw meat. Looping runs pause on save load just like the 8-Ball, and offline hours settle from each cat's measured Shoggoth telemetry.")
+	L.append("- The **chef cat** is a separate hire on the **KITCHEN** tab (`CHEF CAT`), including optional **Gourmet Spice Glaze** (spending surplus spices + Sprinkles above reserve for ×%.2f batch sale value)." % Balance.CHEF_GLAZE_MULT)
 	L.append("")
 	L.append("### The Overseer")
 	L.append("- A big floating eye over the Production yard (or THE OVERSEER at the top of the folded list). Click it to wake it (no fee) and it **buys Production upgrades for you**: from its groups in the order you set on 8-BALL > YARD, the cheapest thing first within a group, at most one every %d s, never touching the share of your Energy Sprinkles the hands keep back (8-BALL tab)." % int(Balance.OVERSEER_EVERY))

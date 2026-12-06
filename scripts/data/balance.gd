@@ -29,8 +29,11 @@ const STILL_TANK_PER_LEVEL := 0.25      # +25% capacity per tank level
 ## v0.9.7: every tank's extra capacity from the tank chassis (the rack), by its tier (0-4), times its
 ## quality multiplier: what the T1-T4 tank mods gave before they were cut.
 const CHASSIS_CAPACITY := [0.0, 0.30, 0.60, 1.00, 1.60, 2.40]     # v0.9.28: T5 (v0.9.32: 2.4, the T5+ column)
-const STILL_MAX_LEVEL := 10
-const TANK_LEVEL_MAX := 10
+const STILL_MAX_LEVEL := 20
+const TANK_LEVEL_MAX := 20
+const STILL_OVERCLOCK_FROM := 10
+const STILL_OVERCLOCK_POTENCY := 0.025  # v0.12.0: +2.5% stack damage per still level past 10
+const STILL_OVERCLOCK_REACT := 0.025    # v0.12.0: +2.5% reaction power per still level past 10
 const ATTACHMENT_MAX_LEVEL := 5
 
 # ======================================================================= flamethrower / heat
@@ -315,15 +318,24 @@ static var MAT_DROP_CHANCE := 0.30
 const MAT_DEATH_LOSS_BASE := 0.10
 const MAT_DEATH_LOSS_PER_THREAT := 0.05
 const MAT_DEATH_LOSS_MAX := 0.75
-const MAT_CAP_BASE := 150
-const MAT_CAP_PER_SHED := 150
+const MAT_CAP_BASE := 400
+const MAT_CAP_PER_SHED := 350
 const ING_CAP_BASE := 20
 const ING_CAP_PER_PANTRY := 20
 const VAT_PER_LEVEL_PER_HOUR := 6.0
-# v0.8.2: storage caps apply to everything coming home; the second band of the Shed, Pantry and vats
-const MAT_CAP_PER_SHED_BAND := 600
+# v0.8.2: storage caps apply to everything coming home; v0.12.0: 2nd band + 3rd deep band on the Shed + Salvage Broker
+const MAT_CAP_PER_SHED_BAND := 2500
+const MAT_CAP_PER_SHED_DEEP := 15000
 const ING_CAP_PER_PANTRY_BAND := 50
 const VAT_PER_BAND_LEVEL := 18.0
+const BROKER_PRICE := 25                       # v0.12.0: Sprinkles per unit of Scrap / Bits / Chemicals at the Salvage Broker
+const CHEF_GLAZE_MULT := 1.20                  # v0.12.0: Gourmet Spice Glaze batch sale multiplier
+const PLATING_POOL_PER_LEVEL := 1.0            # v0.12.0: Reinforced Plating +Armor pool per level
+const PLATING_REGEN_PER_LEVEL := 0.10          # v0.12.0: Reinforced Plating +Armor regen/s per level
+const VITALITY_HP_PER_LEVEL := 1               # v0.12.0: Mutant Heart Conditioning +Max HP per level
+const WINCH_CUT_PER_LEVEL := 0.035             # v0.12.0: Turbo Extraction Winch -3.5% extraction countdown per level
+const CALIBRATION_FLOOR_PER_LEVEL := 0.05      # v0.12.0: Precision Calibration +5% min affix roll floor per level
+const CALIBRATION_OPT_PER_LEVEL := 0.01        # v0.12.0: Precision Calibration +1% Optimize step per level
 static var OVERFLOW_MAT_PRICE := 0.25          # Sprinkles for each unit of material storage turns away
 static var OVERFLOW_ING_PRICE := 1.0           # ...and each ingredient
 const INGREDIENT_DROP_CHANCE := 0.12
@@ -481,11 +493,15 @@ const KEEP_AMOUNTS := [0, 1000, 5000, 25000, 100000, 500000]      # v0.9.24: THE
 const KEEP_DEFAULT := 5000
 static var EIGHTBALL_RESULT_WAIT := 6.0
 
-# ======================================================================= v0.7.0: the cat crew
-## Up to CREW_MAX cats hired off the counter fight on their own, with the parts you give them,
-## on timed expeditions that run in real time (offline too).
-static var CREW_MAX := 3
-static var CREW_HIRE_COSTS := [300, 2000, 8000]   # Energy Sprinkles for the 1st, 2nd and 3rd hire
+# ======================================================================= v0.12.0: 6-cat off-screen Shoggoth crew
+## Up to CREW_MAX cats hired off the counter run real headless Shoggoth runs off-screen using shared stash gear.
+static var CREW_MAX := 6
+static var CREW_HIRE_COSTS := [1500, 6000, 22000, 85000, 320000, 1200000]   # Energy Sprinkles for hires 1..6
+const CREW_REST_BASE := 18.0                                                 # seconds between looped cat runs before Crew Training
+const CREW_REST_FLOOR := 4.0
+const CREW_TRAIN_HAUL_PER_LEVEL := 0.05                                      # +5% cat haul per Crew Training level
+const CREW_TRAIN_REST_CUT := 0.06                                            # -6% cat rest per Crew Training level
+const CREW_TRAIN_TAX_CUT := 0.012                                            # -1.2% Shoggoth meat tax per Crew Training level
 static var CREW_TRIP_MINUTES := [15, 60, 240, 480]
 ## Kills a minute at an even fight, and how much of that a longer trip keeps up (they tire).
 static var CREW_KILLS_PER_MIN := 12.0
@@ -759,13 +775,13 @@ static func apply_rules(rules: Dictionary) -> void:
 ## v0.9.24: Flux and Shards are out of tempering (the deep dive's C7: a +10 kit needed 105 Flux that careers
 ## never saw); the Sprinkles and Mutagen climb x1.5 a level instead, so the late game's money has a place to go.
 const TEMPER_MAX := 10
-const TEMPER_GAIN := [0.02, 0.019, 0.018, 0.017, 0.016, 0.015, 0.014, 0.013, 0.012, 0.011]
+const TEMPER_ANVIL_MAX := 15
+const TEMPER_GAIN := [0.02, 0.019, 0.018, 0.017, 0.016, 0.015, 0.014, 0.013, 0.012, 0.011, 0.010, 0.010, 0.010, 0.010, 0.010]
 static var TEMPER_CASH := 12000
 ## v0.9.91 (Career Progression Survey D1): tempering is spread along the road. It opens with tier 2 and each tier
-## holds two more levels; a level's Sprinkles are its own, by the tier band it belongs to (they were 12,000 x 1.5 a
-## level, 1.36 million a part, all of it at the end).
+## holds two more levels; v0.12.0 Master Anvil unlocks +11..+15 on Tier 5 parts.
 static var TEMPER_TIER_CAP := [0, 0, 4, 6, 8, 10]
-static var TEMPER_CASH_TABLE := [300, 400, 600, 800, 2000, 3000, 8000, 12000, 100000, 160000]
+static var TEMPER_CASH_TABLE := [300, 400, 600, 800, 2000, 3000, 8000, 12000, 100000, 160000, 320000, 640000, 1250000, 2500000, 5000000]
 ## v0.9.91 (D3): what a faction asks in favor for one of its place's material, and for one of its boss's trophies.
 static var FAVOR_PLACE := 200
 static var FAVOR_TROPHY := 1000

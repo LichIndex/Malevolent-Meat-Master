@@ -140,7 +140,7 @@ func _keystones(md: PackedStringArray) -> void:
 	md.append("")
 	md.append("## Keystones")
 	md.append("")
-	md.append("Rare T4 parts that break one rule. They drop from salvage at their minimum threat and up (more in Infested runs), and are never crafted.")
+	md.append("Rare T4 parts that break one rule (and can be forged to T5 / T5+ on the Refine bench). They drop from salvage at their minimum threat and up (more in Infested runs), and are never crafted from scratch.")
 	md.append("")
 	md.append("| Keystone | Slot | Rule | Cost | Lines | Mechanics | Drops from | ID |")
 	md.append("|---|---|---|---|---|---|---|---|")

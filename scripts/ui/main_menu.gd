@@ -52,6 +52,9 @@ func _ready() -> void:
 	_build_pig()
 	_title_y = title_box.position.y
 	# v0.9.56: on a bigger screen the menu keeps its size and sits in the middle; the footer keeps its corner
+	save_summary.size = Vector2(690, 26)
+	save_summary.clip_text = true
+	save_summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_base = {pig_stage: pig_stage.position, title_box: title_box.position, %MenuPanel: (%MenuPanel as Control).position, save_summary: save_summary.position}
 	_footer = get_node_or_null("Footer")
 	Settings.screen_resized.connect(_fit_menu)

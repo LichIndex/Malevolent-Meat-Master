@@ -24,6 +24,9 @@ static var sim_mutator := ""
 ## the flame; off (Settings: CLASSIC, or the balance lab) = the old particles.
 static var live_fire := false
 
+signal sim_finished(result: Dictionary)
+var crew_cfg: Dictionary = {}
+
 @onready var background: Sprite2D = $Background
 @onready var decals: Node2D = $Decals
 @onready var world: Node2D = $World
@@ -77,6 +80,7 @@ var clock := 0.0
 var threat := 0.0
 var threat_level := 0
 var extract_timer := 0.0
+var extract_duration := Balance.EXTRACTION_TIME
 var kills := 0
 var elite_kills := 0                 # v0.7.2: for the career journal
 var rep_weight := 0.0                 # v0.7.7: kills by their loot weight (the turf's reputation)
@@ -251,15 +255,20 @@ func set_ground(px: float) -> void:
 
 
 func _exit_tree() -> void:
-	Balance.SPAWN_X = Balance.SPAWN_X_BASE
+	if crew_cfg.is_empty():
+		Balance.SPAWN_X = Balance.SPAWN_X_BASE
 
 
 func _ready() -> void:
-	Enemy.tally = {}                 # v0.9.67: the run's damage by channel
-	Enemy.tally_boss = {}
-	Enemy.tally_fuel = {}
-	Enemy.tally_fuel_boss = {}
-	if sim:
+	var is_crew := not crew_cfg.is_empty()
+	if not is_crew:
+		Enemy.tally = {}                 # v0.9.67: the run's damage by channel
+		Enemy.tally_boss = {}
+		Enemy.tally_fuel = {}
+		Enemy.tally_fuel_boss = {}
+	if is_crew:
+		rng.seed = int(crew_cfg.get("seed", Time.get_ticks_usec()))
+	elif sim:
 		rng.seed = sim_seed
 		seed(sim_seed)               # cosmetic randomness (v0.6.2: enemy jitter has its own jitter_rng)
 	elif demo_seed != 0:
@@ -275,58 +284,58 @@ func _ready() -> void:
 	mut_rng.seed = rng.seed ^ 0x3a7a7
 	boss_rng.seed = rng.seed ^ 0xb0557
 	flare_rng.seed = rng.seed ^ 0xf1a4e
-	# v0.6.2: mutant speed jitter and wobble, seeded like the global generator they used
-	# (so lab runs keep v0.6.1's hordes), but no longer shared with Burning Man or unseeded
 	jitter_rng.seed = rng.seed
-	lo = GameState.compute_loadout()
+	lo = (crew_cfg["lo"] as Dictionary).duplicate(true) if is_crew else GameState.compute_loadout()
 	reactions = RunReactions.new(self)
 	set_rules = RunSetRules.new(self)
 	xr = RunExoticRules.new(self)
 	arch_rules = RunArchRules.new(self)
 	var rm: Dictionary = FuelDB.FUELS.get("fuel_rad", {}).get("mechanics", {})
 	_rad_age = [float(rm.get("age_bonus", 0.12)), float(rm.get("age_cap", 0.8))]
-	gauntlet = GameState.gauntlet_armed
-	if not gauntlet:
+	gauntlet = false if is_crew else GameState.gauntlet_armed
+	if not gauntlet and not is_crew:
 		GameState.apply_feast(lo)          # v0.8.2: the feast eaten before this run
-	# v0.6.2: a Gauntlet run is this week's place with the dial at 0, the same for everyone
-	# (it used your destination, stale if the week rolled over, and your own heat dial)
-	dest_id = String(GameState.gauntlet_week()["dest"]) if gauntlet else GameState.destination
+	dest_id = String(crew_cfg["dest"]) if is_crew else (String(GameState.gauntlet_week()["dest"]) if gauntlet else GameState.destination)
 	dest = WorldDB.DESTINATIONS[dest_id]
 	dial = 0                                     # (v0.9.11: the heat dial is gone)
 	rule = WorldDB.rule_of(dest_id)              # v0.9.28: the theme's rule
 	for p in Enemy.POOLS:
 		growth[p] = GameState.growth(dest_id, p)
 	bp_info = GameState.blueprint_for_dest(dest_id)
-	smoker_total = GameState.smoker_count()
+	smoker_total = 0 if is_crew else GameState.smoker_count()
 	_add_mat = CanvasItemMaterial.new()
 	_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
-	# v0.9.59: every place has its own backdrop, scaled so its ground is the field (_fit_view places it).
-	# (Before: one wasteland for all sixteen, tinted with the place's colour.)
-	var bg_id := "bg_" + dest_id
-	var own := Art.has_sprite(bg_id)
-	if not own:
-		bg_id = "bg_wasteland"
-	background.texture = Art.texture(bg_id)
-	background.centered = false
-	_bg_scale = Art.scale_of(bg_id) * BG_FIT
-	_bg_own = own
-	# v0.9.60: mutants keep to the painted ground. A backdrop says how much flat ground it has; the
-	# far edge of the field is never above where that ground starts (plus a little, for their feet).
-	# Every backdrop made so far has ground for the whole field, so the lanes are where they were.
-	set_ground(float(Art.def(bg_id).get("ground", 0)) if own else 0.0)
-	if own:
-		background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR     # (drawn a little smaller than painted; v0.9.62: without mipmaps, which softened it)
-	background.modulate = Color.WHITE if own else Color(dest["tint"])
-	Settings.screen_resized.connect(_fit_view)       # v0.9.56: a bigger screen shows more of the field
-	_fit_view(Settings.screen_size())
+	if not is_crew:
+		var bg_id := "bg_" + dest_id
+		var own := Art.has_sprite(bg_id)
+		if not own:
+			bg_id = "bg_wasteland"
+		background.texture = Art.texture(bg_id)
+		background.centered = false
+		_bg_scale = Art.scale_of(bg_id) * BG_FIT
+		_bg_own = own
+		set_ground(float(Art.def(bg_id).get("ground", 0)) if own else 0.0)
+		if own:
+			background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		background.modulate = Color.WHITE if own else Color(dest["tint"])
+		Settings.screen_resized.connect(_fit_view)
+		_fit_view(Settings.screen_size())
+	else:
+		var bg_id2 := "bg_" + dest_id
+		var own2 := Art.has_sprite(bg_id2)
+		_bg_scale = Art.scale_of(bg_id2 if own2 else "bg_wasteland") * BG_FIT
+		_bg_own = own2
+		set_ground(float(Art.def(bg_id2).get("ground", 0)) if own2 else 0.0)
+		_view = Vector2(1280, 720)
 
 	effects = RunEffects.new()
 	effects.run = self
 	add_child(effects)
 	move_child(effects, fx.get_index())
 
-	live_fire = not sim and Settings.fire_quality > 0
+	if not is_crew:
+		live_fire = not sim and Settings.fire_quality > 0
 	if not sim:
 		# Pre-warm this destination's mutant & boss sheets before wave 1 so mid-run spawns don't hitch
 		var th_pre := String(dest.get("theme", "balanced"))
@@ -370,13 +379,26 @@ func _ready() -> void:
 	player.thrower.vented.connect(_on_vented)
 	player.thrower.locked.connect(_on_locked)                  # v0.9.9: the hold limit
 	player.thrower.burst.connect(_on_burst)                    # v0.9.9: Backfire, the Pit Boss set
-	if live_fire:
+	if not is_crew and live_fire:
 		fire_sim = FireSim.new()
 		fire_sim.setup(self, Settings.fire_quality)
 		fire_sim.fit(Vector2(_view.x - VIEW_LEFT, _view.y))
 		add_child(fire_sim)
 		move_child(fire_sim, fx.get_index())
-	if gauntlet:
+	if is_crew:
+		start_threat = maxi(0, int(crew_cfg.get("start_threat", 0)))
+		if start_threat > 0:
+			elapsed = float(start_threat) * Balance.THREAT_INTERVAL
+			start_elapsed = elapsed
+			threat = float(start_threat)
+			threat_level = start_threat
+			for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
+				_add_mutator(_pick_mutator())
+		var cmut := String(crew_cfg.get("mutator", ""))
+		if cmut != "" and EndgameDB.MUTATORS.has(cmut):
+			chosen_mutator = cmut
+			_add_mutator(chosen_mutator, true)
+	elif gauntlet:
 		_start_gauntlet()
 	elif sim_start_threat > 0.0:
 		elapsed = sim_start_threat * Balance.THREAT_INTERVAL
@@ -384,9 +406,7 @@ func _ready() -> void:
 		threat_level = int(threat)
 		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
 			_add_mutator(_pick_mutator())
-	elif GameState.run_start_threat(dest_id) > 0:                    # (v0.9.25: a sim run with the dial set takes it too, for the tests)
-		# v0.7.7: the map's START THREAT dial skips the opening waves (the smoker still needs
-		# COOK_TIME of survival: it counts from here). v0.8.4: an 8-Ball run may pick it itself.
+	elif GameState.run_start_threat(dest_id) > 0:
 		start_threat = GameState.run_start_threat(dest_id)
 		elapsed = float(start_threat) * Balance.THREAT_INTERVAL
 		start_elapsed = elapsed
@@ -395,11 +415,10 @@ func _ready() -> void:
 		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
 			_add_mutator(_pick_mutator())
 		_early_banner = ["%s · STARTING AT THREAT %d · WARM-UP WAVE: DOUBLE MEAT FOR %d S" % [String(dest["name"]).to_upper(), start_threat, int(Balance.THREAT_INTERVAL)], UITheme.HOT, 2.4]
-	# v0.9.25: the mutator the Map offered for this run (from best threat MUTATOR_PICK_FROM here): +25% drops and meat
-	if not gauntlet and GameState.mutator_offered(dest_id) and GameState.run_mutator != "" and EndgameDB.MUTATORS.has(GameState.run_mutator):
+	if not is_crew and not gauntlet and GameState.mutator_offered(dest_id) and GameState.run_mutator != "" and EndgameDB.MUTATORS.has(GameState.run_mutator):
 		chosen_mutator = GameState.run_mutator
 		_add_mutator(chosen_mutator, true)
-	elif sim and sim_mutator != "" and EndgameDB.MUTATORS.has(sim_mutator):
+	elif not is_crew and sim and sim_mutator != "" and EndgameDB.MUTATORS.has(sim_mutator):
 		chosen_mutator = sim_mutator
 		_add_mutator(chosen_mutator, true)
 	_boss_beat = BossDB.next_beat(threat_level)      # v0.9.18: the first boss beat past where the run starts
@@ -408,6 +427,11 @@ func _ready() -> void:
 		hud.visible = false
 		hud.process_mode = Node.PROCESS_MODE_DISABLED
 		numbers.process_mode = Node.PROCESS_MODE_DISABLED
+		if is_crew:
+			remote = ShoggothRemote.new()
+			remote.crew_cfg = crew_cfg
+			add_child(remote)
+			remote.setup(self, true)
 		return
 	hud.setup(self)
 	_hud_ready = true
@@ -2015,7 +2039,8 @@ func start_extraction() -> void:
 	if state != State.RUNNING:
 		return
 	state = State.EXTRACTING
-	extract_timer = Balance.EXTRACTION_TIME
+	extract_duration = GameState.extraction_time()
+	extract_timer = extract_duration
 	_engine_t = 0.0
 	_engine_caught = false
 	_sfx("extract_start", 0.0, 0.0)
@@ -2160,7 +2185,7 @@ func _cat_look(frame: int, right: bool) -> void:
 func _engine(delta: float) -> void:
 	if sim or truck == null:
 		return
-	var left := clampf(extract_timer / Balance.EXTRACTION_TIME, 0.0, 1.0)
+	var left := clampf(extract_timer / maxf(1.0, extract_duration), 0.0, 1.0)
 	_engine_t -= delta
 	if _engine_t <= 0.0:
 		_engine_t = lerpf(0.18, 1.1, left) * rng.randf_range(0.7, 1.3)
@@ -2226,9 +2251,12 @@ func abandon() -> void:
 	if state == State.EXTRACTED:     # v0.6.2: the truck already has you; quitting the exit animation keeps the haul
 		_finish(true)
 		return
+	_abandoned = true
 	state = State.DEAD
 	_finish(false)
 
+
+var _abandoned := false
 
 func _finish(extracted: bool) -> void:
 	if _finished or (not sim and not is_inside_tree()):
@@ -2236,22 +2264,28 @@ func _finish(extracted: bool) -> void:
 	_finished = true
 	if not sim:
 		Sfx.set_flame(false)
+	var is_crew := not crew_cfg.is_empty()
+	if is_crew and remote != null:
+		remote._close()
 	var result := {
 		"extracted": extracted, "time": elapsed - start_elapsed, "threat": threat_level, "kills": kills, "dest": dest_id,
 		"cond": cond.duplicate(),                                                                             # v0.9.34
-		"start_threat": start_threat, "eightball": GameState.eightball_on() and eb_run,                                  # v0.7.7
+		"start_threat": start_threat, "eightball": (not is_crew) and GameState.eightball_on() and eb_run,     # v0.7.7
 		"raw": raw.duplicate(true), "raw_count": raw_count(), "mats": mats.duplicate(), "ingredients": ings.duplicate(),
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 		"mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
-		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
-		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "channels": Enemy.tally.duplicate(), "channels_boss": Enemy.tally_boss.duplicate(), "fuels": Enemy.tally_fuel.duplicate(), "fuels_boss": Enemy.tally_fuel_boss.duplicate(), "fuel_look": fuel_look(), "reactions": reactions.counts.duplicate() if reactions else {}, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
+		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": String(crew_cfg.get("kit_code", "")) if is_crew else GameState.build_code(),
+		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "channels": Enemy.tally.duplicate(), "channels_boss": Enemy.tally_boss.duplicate(), "fuels": Enemy.tally_fuel.duplicate(), "fuels_boss": Enemy.tally_fuel_boss.duplicate(), "fuel_look": fuel_look(), "reactions": reactions.counts.duplicate() if reactions else {}, "hp_left": player.hp if player else 0, "armor_left": player.temp_hp if player else 0.0,     # v0.7.2: the career journal
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
 		"remote_called": remote.called if remote else "",
 		"rep_weight": rep_weight,                                                                          # v0.7.7
 		"exo_mats": exo.duplicate(), "named": named.duplicate(),                                                                       # v0.7.8
 		"flux": flux_won,                                                                                  # v0.9.18: from bosses
-		"mutator": chosen_mutator, "quiet": extract_quiet, "horned": horned,                              # v0.9.25: the run's shape
+		"mutator": chosen_mutator, "quiet": extract_quiet, "horned": horned, "abandoned": _abandoned,                              # v0.9.25: the run's shape
 	}
+	if is_crew:
+		sim_finished.emit(result)
+		return
 	GameState.bank_run(result)
 	if run_log:
 		run_log.finish(extracted)

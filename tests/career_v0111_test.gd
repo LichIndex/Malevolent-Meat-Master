@@ -156,7 +156,7 @@ func _test_keystone_and_exotic_swap_over_prime_standins() -> void:
 
 	var mp_key := G.match_plan(key_it, 600)
 	var mp_exo := G.match_plan(exo_it, 600)
-	check(bool(mp_key["reaches"]) and int(mp_key["top_level"]) == 450, "match_plan recognizes T4 keystone ceiling (450) against level 600 stand-in")
+	check(bool(mp_key["reaches"]) and int(mp_key["top_level"]) == 600, "match_plan recognizes T5+ keystone ceiling (600) against level 600 stand-in")
 	check(bool(mp_exo["reaches"]) and int(mp_exo["top_level"]) == 550, "match_plan recognizes T5 exotic ceiling (550) against level 600 stand-in")
 
 	G._start_session()

@@ -162,7 +162,7 @@ func _follows_data() -> void:
 	var cw := 0.0
 	for k in WorldDB.CATS:
 		cw += float(WorldDB.CATS[k]["weight"])
-	check(c.contains("| Persian cat | sprinkles / meat boost") and c.contains("%d%%" % int(round(float(WorldDB.CATS["long"]["weight"]) / cw * 100.0))) and c.contains("◆300, ◆2,000, ◆8,000"), "cats: what each brings, how often, the crew's prices")
+	check(c.contains("| Persian cat | sprinkles / meat boost") and c.contains("%d%%" % int(round(float(WorldDB.CATS["long"]["weight"]) / cw * 100.0))) and c.contains("◆1,500, ◆6,000, ◆22,000"), "cats: what each brings, how often, the crew's prices")
 
 
 ## Every character the guide shows must be one the game font (or its ◆ fallback) can draw.

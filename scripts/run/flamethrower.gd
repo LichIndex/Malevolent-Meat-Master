@@ -353,7 +353,7 @@ func swap_to(i: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if enabled and tanks.size() > 1:
+	if enabled and bot_trigger < 0 and tanks.size() > 1:
 		if Input.is_action_just_pressed("swap_next"):
 			swap_to((active + 1) % tanks.size())
 		elif Input.is_action_just_pressed("swap_prev"):

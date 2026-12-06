@@ -281,6 +281,8 @@ func _recipes() -> void:
 	check(not key.is_empty() and ItemDB.part_def(key["base"]).get("keystone", "") == "flashpoint" and G.named_count("tro@shield") == 0 and G.named_count(RecipeDB.RARE) == 2,
 		"trophies of any Shield bosses will do (2 and 3 of two of them)")
 	# ---- a mutation is chosen
+	noz["quality"] = 4
+	noz["behavior"] = ""
 	var mc: Dictionary = G.mutate_cost(noz, "fixated")
 	check(_named_of(mc) == {"mut_hulk": 9} and float(mc.get("chem", 0.0)) > 0.0, "Fixated asks 9 Behemoth Tusks and Chemicals")
 	check(not G.mutate(uid, "fixated"), "not without the Tusks")
@@ -359,8 +361,10 @@ func _bill() -> void:
 		per["plc"] += int(RecipeDB.SET_STEP[t][1])
 	check(top == 5 and int(bill["tro_rust_flats"][0]) == 5 * per["tro"] and int(bill["plc_rust_flats"][0]) == 5 * per["plc"],
 		"a new truck's Oven Mitts build asks %d Colossus Rivets and %d Baron's Rivets for its five pieces" % [5 * per["tro"], 5 * per["plc"]])
-	check(int(bill["tro@health"][0]) == 5 and int(bill["plc@health"][0]) == 15 and int(bill[RecipeDB.RARE][0]) == 1 and String(bill["tro@health"][1]).contains("Point-Blank"),
-		"and for the Point-Blank keystone 5 Health trophies, 15 Health place materials and 1 %s" % RecipeDB.RARE_NAME)
+	var k_tro := int(RecipeDB.KEYSTONE[0]) + int(RecipeDB.KEYSTONE_T5_STEP[0])
+	var k_plc := int(RecipeDB.KEYSTONE[1]) + int(RecipeDB.KEYSTONE_T5_STEP[1])
+	check(int(bill["tro@health"][0]) == k_tro and int(bill["plc@health"][0]) == k_plc and int(bill[RecipeDB.RARE][0]) == 1 and String(bill["tro@health"][1]).contains("Point-Blank"),
+		"and for the Point-Blank keystone (built at T4 + forged to T5) %d Health trophies, %d Health place materials and 1 %s" % [k_tro, k_plc, RecipeDB.RARE_NAME])
 	var needs: Array = G.ad_needs(ad)
 	var ids := needs.map(func(n): return String(n["id"]))
 	check(needs.size() == bill.size() and ids.has("plc_rust_flats") and float(needs[0]["runs"]) >= float(needs[needs.size() - 1]["runs"]), "with nothing in the truck it lacks all of it, the scarcest first (%s)" % String(needs[0]["name"]))
@@ -372,7 +376,8 @@ func _bill() -> void:
 	needs = G.ad_needs(ad)
 	ids = needs.map(func(n): return String(n["id"]))
 	var kt: Dictionary = needs.filter(func(n): return String(n["id"]) == "tro@health")[0]
-	check(not ids.has("plc_rust_flats") and int(kt["have"]) == 3 and int(kt["short"]) == 2, "what the truck holds is counted: no Baron's Rivets left to find, and 2 Health trophies of 5")
+	check(not ids.has("plc_rust_flats") and int(kt["have"]) == 3 and int(kt["short"]) == k_tro - 3,
+		"what the truck holds is counted: no Baron's Rivets left to find, and %d Health trophies left of %d" % [k_tro - 3, k_tro])
 	# the plan names the material and the place, and the 8-Ball flies there
 	var plan: Array = G.ad_plan(ad)
 	var mats: Array = plan.filter(func(st): return String(st["kind"]) == "material")

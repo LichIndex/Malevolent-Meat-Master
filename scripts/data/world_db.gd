@@ -396,7 +396,7 @@ const UPGRADES := {
 	"pantry":     {"name": "Pantry", "where": "shack", "max": 8, "icon": "icon_pantry",
 				   "desc": "+20 ingredient storage per type per level (+50 a level past 8), and each of the first 5 levels halves how fast raw meat spoils.", "cost": {"cash": [200, 1.6], "bits": 4, "chem": 2}, "band": "bits"},
 	"shed":       {"name": "Storage Shed", "where": "yard", "max": 8, "icon": "icon_shed",
-				   "desc": "+150 storage for each material per level (+600 a level past 8).", "cost": {"cash": [200, 1.55], "scrap": 8}, "band": "scrap"},
+				   "desc": "+350 storage per material per level (+2,500 a level in levels 9-14, +15,000 a level in deep vault levels 15-24).", "cost": {"cash": [200, 1.55], "scrap": 8}, "band": "scrap", "deep": 10},
 	# v0.9.27: the Scrap Sifter, Rendering Vat and Sludge Drip folded into one Salvage Yard
 	"yard":       {"name": "Salvage Yard", "where": "yard", "max": 10, "icon": "icon_scrap",
 				   "desc": "Sifts, renders and drips +6 of every material per hour per level (+18 a level past 10).", "cost": {"cash": [700, 1.5], "scrap": 5, "bits": 5, "chem": 5}, "band": ["scrap", "bits", "chem"]},
@@ -408,9 +408,19 @@ const UPGRADES := {
 				   "desc": "Range: reach farther destinations.", "cost": {"cash": [500, 2.2], "scrap": 20}},
 	"counter":    {"name": "Serving Counter", "where": "garage", "max": 10, "icon": "icon_counter",
 				   "desc": "Every cut sells for 5% more per level.", "cost": {"cash": [200, 1.55], "bits": 5}, "band": "bits"},
-	# v0.9.29 (F1): cats wear no parts; their trip strength is this building's level (and their coat and trait)
+	# v0.12.0: late-game Workbench, Truck/Armor Bay, and Crew non-combat upgrades
+	"anvil":        {"name": "Master Anvil", "where": "shack", "max": 5, "icon": "icon_bench",
+				     "desc": "Unlocks +1 extra Temper ceiling per level on Tier 5 parts (up to +15).", "cost": {"cash": [150000, 2.2], "scrap": 150, "chem": 100}},
+	"calibration":  {"name": "Precision Calibration", "where": "shack", "max": 8, "icon": "icon_filter",
+				     "desc": "Raises minimum rolled affix floor by +5% per level (up to 40% of range) and adds +1% per Optimize step.", "cost": {"cash": [8000, 1.85], "chem": 25, "scrap": 20}},
+	"plating":      {"name": "Reinforced Plating", "where": "garage", "max": 10, "icon": "icon_armor",
+				     "desc": "+1.0 Armor pool and +0.10/s Armor regen per level on the truck roof.", "cost": {"cash": [4000, 1.75], "scrap": 25}, "band": "scrap"},
+	"vitality":     {"name": "Mutant Heart Conditioning", "where": "garage", "max": 8, "icon": "icon_meat",
+				     "desc": "+1 maximum Pig HP per level (from 10 up to 18 hearts).", "cost": {"cash": [12000, 2.0], "bits": 40, "chem": 20}},
+	"winch":        {"name": "Turbo Extraction Winch", "where": "garage", "max": 10, "icon": "icon_wagon",
+				     "desc": "Extraction truck arrives 3.5% faster per level (up to 35% faster).", "cost": {"cash": [5000, 1.75], "scrap": 30, "chem": 15}},
 	"crew":         {"name": "Crew Training", "where": "cats", "max": 10, "icon": "icon_cat",
-				     "desc": "Every crew cat holds 2 threat levels more on its expeditions per level.", "cost": {"cash": [400, 1.6], "bits": 6, "scrap": 4}},
+				     "desc": "Boosts crew run hauls by +5%, speeds between-run turnaround by 6%, and lowers crew Shoggoth meat tax per level (combat stats stay 1:1 with yours).", "cost": {"cash": [1200, 1.7], "bits": 10, "scrap": 8}, "band": "bits"},
 	"cat_queue":    {"name": "Bigger Counter", "where": "cats", "max": 6, "icon": "icon_cat",
 				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}, "band": "scrap"},
 	# v0.9.7: high-fives the cat on the counter by itself, at half the rate cats arrive
@@ -444,7 +454,18 @@ const BAND_MAT_PER_LEVEL := 60
 
 static func upgrade_top(id: String) -> int:
 	var u: Dictionary = UPGRADES[id]
-	return int(u["max"]) + (BAND_LEVELS if u.has("band") else 0)
+	return int(u["max"]) + (BAND_LEVELS if u.has("band") else 0) + int(u.get("deep", 0))
+
+
+## Cost of the third deep band (levels past max + BAND_LEVELS).
+static func deep_cost(id: String, level: int) -> Dictionary:
+	var u: Dictionary = UPGRADES[id]
+	var base_top := int(u["max"]) + (BAND_LEVELS if u.has("band") else 0)
+	var k := maxi(1, level - base_top + 1)
+	var out := {"cash": int(round(120000.0 * pow(1.6, k - 1)))}
+	for m in band_mats(id):
+		out[String(m)] = 500 * k
+	return out
 
 
 ## The materials a building's second band asks for.
@@ -540,14 +561,14 @@ const CREW_PERKS := {
 ##   hold: threat levels it holds more (or fewer); hold_theme: more on that theme's maps;
 ##   meat / named: more meat / more place and mutant materials on its trips; pace_short / pace_long: faster 15- and 60-minute / 4- and 8-hour trips.
 const CREW_TRAITS := {
-	"brave":     {"name": "Brave",     "text": "Holds 3 threat levels more", "hold": 3.0},
-	"glutton":   {"name": "Glutton",   "text": "Brings home 50% more meat, holds 1 level less", "meat": 0.5, "hold": -1.0},
-	"scrounger": {"name": "Scrounger", "text": "Brings 50% more place and mutant materials", "named": 0.5},
-	"sprinter":  {"name": "Sprinter",  "text": "Short trips (15 and 60 minutes) get half again as many kills", "pace_short": 1.5},
-	"nightcat":  {"name": "Nightcat",  "text": "Long trips (4 and 8 hours) get a third more kills", "pace_long": 1.34},
-	"plated":    {"name": "Plated",    "text": "Holds 3 levels more on the Armor maps", "hold_theme": "armor", "hold_bonus": 3.0},
-	"shielded":  {"name": "Shielded",  "text": "Holds 3 levels more on the Shield maps", "hold_theme": "shield", "hold_bonus": 3.0},
-	"wader":     {"name": "Wader",     "text": "Holds 3 levels more on the Health maps", "hold_theme": "health", "hold_bonus": 3.0},
+	"brave":     {"name": "Brave",     "text": "+15% haul across all run drops", "haul": 0.15, "hold": 3.0},
+	"glutton":   {"name": "Glutton",   "text": "Brings home 50% more raw meat", "meat": 0.50, "hold": -1.0},
+	"scrounger": {"name": "Scrounger", "text": "Brings 50% more place and mutant materials", "named": 0.50},
+	"sprinter":  {"name": "Sprinter",  "text": "Halves rest time between off-screen runs", "rest_mult": 0.50, "pace_short": 1.5},
+	"nightcat":  {"name": "Nightcat",  "text": "Halves the Shoggoth's meat tax on its runs", "tax_mult": 0.50, "pace_long": 1.34},
+	"plated":    {"name": "Plated",    "text": "+35% haul on Armor destinations", "theme_haul": "armor", "theme_bonus": 0.35, "hold_theme": "armor", "hold_bonus": 3.0},
+	"shielded":  {"name": "Shielded",  "text": "+35% haul on Shield destinations", "theme_haul": "shield", "theme_bonus": 0.35, "hold_theme": "shield", "hold_bonus": 3.0},
+	"wader":     {"name": "Wader",     "text": "+35% haul on Health destinations", "theme_haul": "health", "theme_bonus": 0.35, "hold_theme": "health", "hold_bonus": 3.0},
 }
 const TRAIT_ORDER := ["brave", "glutton", "scrounger", "sprinter", "nightcat", "plated", "shielded", "wader"]
 

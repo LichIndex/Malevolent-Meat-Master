@@ -1,507 +1,835 @@
 class_name CrewTab
 extends Control
-## v0.7.0: the cat crew. Up to three cats hired off the cat counter fight for you on timed
-## expeditions. v0.9.29 (F1): cats wear no parts; a cat's strength is the Crew Training building,
-## its coat's knack and its trait. Left: the crew and the selected cat's last trip. Middle: what
-## makes the cat (knack, trait, training). Right: the expedition planner.
+## v0.12.0: 6-Cat Live Off-Screen Shoggoth Simulation & Build Testing Tab.
+## Three full-width subviews across the widened 1,240 px Smokehouse layout:
+##   1. ROSTER & LIVE RUNS  — 6 cat bays with live Threat, HP/Armor, Boss, DPS, RUN ONCE / LOOP / RECALL
+##   2. CAT KIT & RULES     — Shared 7-slot equipment, fuels, armor, map/start/truck rules & full run telemetry
+##   3. BUILD COMPARE       — Side-by-side telemetry table comparing Your Last Run + all 6 Crew Cat builds
 
-const CARD_H := 100.0
+const _CrewSim := preload("res://scripts/run/crew_sim.gd")
+const VIEWS := ["roster", "kit", "compare"]
+const VIEW_TITLES := {
+	"roster": "ROSTER & LIVE RUNS",
+	"kit": "CAT KIT & RULES",
+	"compare": "BUILD COMPARE",
+}
 
-var _cards: VBoxContainer
-var _report: PanelKit
-var _kit: PanelKit
-var _side: PanelKit
+var view := "roster"
+var sel_id := 0
+var pick_slot := ""             # "" = show run rules & telemetry; else slot id for part picker
+var _top_bar: HBoxContainer
+var _view_btns := {}
+var _body: Control
 var _rebuilder: PanelKit
-var sel_id := 0                     # the selected cat (0 = none)
-var pick := {}                      # (v0.9.29: always {}; the part picker is gone)
-var plan := {"dest": "", "threat": -1, "minutes": 60}
-var _dismiss_at := -100000
-var _live := []                     # labels and bars that follow the clock: [{id, kind, label, bar}]
+var _live_rows: Array = []      # [{id, kind, ...}] updated smoothly in _process / _tick
+var _live_acc := 0.0
 var _sig := ""
 
 
 func _ready() -> void:
-	var left := VBoxContainer.new()
-	left.position = Vector2(0, 0)
-	left.size = Vector2(320, 596)
-	left.add_theme_constant_override("separation", 6)
-	add_child(left)
-	_cards = VBoxContainer.new()
-	_cards.add_theme_constant_override("separation", 4)
-	left.add_child(_cards)
-	var rsc := ScrollContainer.new()
-	rsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(rsc)
-	_report = PanelKit.new()
-	_report.add_theme_constant_override("separation", 3)
-	rsc.add_child(_report)
+	_top_bar = HBoxContainer.new()
+	_top_bar.name = "CrewTopBar"
+	_top_bar.position = Vector2(0, 0)
+	_top_bar.size = Vector2(1000, 38)
+	_top_bar.add_theme_constant_override("separation", 6)
+	add_child(_top_bar)
+	for v in VIEWS:
+		var b := UITheme.button(VIEW_TITLES[v])
+		b.name = "View_" + v
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(190, 36)
+		b.add_theme_font_size_override("font_size", 15)
+		b.pressed.connect(func():
+			Sfx.play("ui_click", -10.0)
+			show_view(v))
+		_top_bar.add_child(b)
+		_view_btns[v] = b
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top_bar.add_child(spacer)
 
-	var ksc := ScrollContainer.new()
-	ksc.position = Vector2(328, 0)
-	ksc.size = Vector2(296, 596)
-	ksc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(ksc)
-	_kit = PanelKit.new()
-	_kit.add_theme_constant_override("separation", 3)
-	ksc.add_child(_kit)
+	var run_all := UITheme.button("RUN ALL IDLE", "icon_flame")
+	run_all.name = "RunAllIdle"
+	run_all.custom_minimum_size = Vector2(140, 36)
+	run_all.add_theme_font_size_override("font_size", 14)
+	run_all.tooltip_text = "Launch one live off-screen Shoggoth run for every idle Crew cat."
+	run_all.pressed.connect(_run_all_idle)
+	_top_bar.add_child(run_all)
 
-	var ssc := ScrollContainer.new()
-	ssc.position = Vector2(632, 0)
-	ssc.size = Vector2(366, 596)
-	ssc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(ssc)
-	_side = PanelKit.new()
-	ssc.add_child(_side)
+	var loop_all := UITheme.button("LOOP ALL")
+	loop_all.name = "LoopAll"
+	loop_all.custom_minimum_size = Vector2(110, 36)
+	loop_all.add_theme_font_size_override("font_size", 14)
+	loop_all.tooltip_text = "Enable continuous off-screen Shoggoth auto-looping on every Crew cat."
+	loop_all.pressed.connect(_loop_all)
+	_top_bar.add_child(loop_all)
+
+	var stop_all := UITheme.button("RECALL ALL")
+	stop_all.name = "RecallAll"
+	stop_all.custom_minimum_size = Vector2(120, 36)
+	stop_all.add_theme_font_size_override("font_size", 14)
+	stop_all.tooltip_text = "Pause auto-loop and recall every running cat with its haul so far."
+	stop_all.pressed.connect(_recall_all)
+	_top_bar.add_child(stop_all)
+
+	_body = Control.new()
+	_body.name = "CrewBody"
+	_body.position = Vector2(0, 44)
+	_body.size = Vector2(1000, 556)
+	add_child(_body)
 
 	_rebuilder = PanelKit.new()
 	_rebuilder.visible = false
 	add_child(_rebuilder)
-	_rebuilder.watch = self             # v0.8.3: rebuild only while this tab is open
+	_rebuilder.watch = self
+
 	GameState.changed.connect(_on_changed)
-	GameState.ticked.connect(_tick)
+	GameState.ticked.connect(_refresh_live)
 	visibility_changed.connect(func():
 		if is_visible_in_tree():
-			_seen())
+			_seen_all()
+			rebuild())
 	rebuild()
 
 
-## Rebuilds only when something the tab shows changed (truck sales tick `changed` every few
-## seconds, and a rebuild would close an open dropdown).
-func _on_changed() -> void:
-	if _signature() != _sig:
-		_rebuilder.request_change(rebuild)
-
-
-func _signature() -> String:
-	return JSON.stringify([GameState.crew, GameState.stash.size(), GameState.next_uid, GameState.equipped, GameState.tanks,
-		GameState.built_fuels(), GameState.stats.get("best_threat", 0), GameState.cat_queue.size(), GameState.can_hire()])
-
-
-func rebuild() -> void:
-	_sig = _signature()
-	_live = []
-	if GameState.find_crew(sel_id).is_empty():
-		sel_id = int(GameState.crew[0]["id"]) if not GameState.crew.is_empty() else 0
-		pick = {}
-	_build_cards()
-	_build_report()
-	_build_kit()
-	_build_side()
-	_seen()
-
-
-func _seen() -> void:
-	if sel_id != 0 and is_visible_in_tree():
-		GameState.crew_mark_seen(sel_id)
+func show_view(v: String) -> void:
+	if VIEWS.has(v):
+		view = v
+		pick_slot = ""
+		rebuild()
 
 
 func select(id: int) -> void:
 	if id != sel_id:
 		sel_id = id
-		pick = {}
-		plan["threat"] = -1
+		pick_slot = ""
 	rebuild()
 
 
-# ======================================================================= the crew (left)
-func _build_cards() -> void:
-	for c in _cards.get_children():
-		_cards.remove_child(c)
+func _seen_all() -> void:
+	if not is_visible_in_tree():
+		return
+	for e in GameState.crew:
+		GameState.crew_mark_seen(int(e["id"]))
+
+
+func _signature() -> String:
+	var live_ids := []
+	for e in GameState.crew:
+		var cid := int(e["id"])
+		live_ids.append([cid, GameState.crew_running(cid), bool(e.get("loop", false)), int(e.get("trips", 0)),
+			e.get("equipped", {}), e.get("tanks", []), e.get("armor", ""), e.get("dest", ""), e.get("start_mode", ""), e.get("truck_mode", ""), e.get("truck_at", 0)])
+	return JSON.stringify([view, sel_id, pick_slot, live_ids, GameState.stash.size(), GameState.next_uid, GameState.built_fuels(), int(GameState.upgrades.get("crew", 0))])
+
+
+func _on_changed() -> void:
+	if _signature() != _sig:
+		_rebuilder.request_change(rebuild)
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	_live_acc += delta
+	if _live_acc >= 0.25:
+		_live_acc = 0.0
+		_refresh_live()
+
+
+func rebuild() -> void:
+	if _body == null:
+		return
+	_sig = _signature()
+	_live_rows.clear()
+	if GameState.find_crew(sel_id).is_empty():
+		sel_id = int(GameState.crew[0]["id"]) if not GameState.crew.is_empty() else 0
+		pick_slot = ""
+	for v in _view_btns:
+		(_view_btns[v] as Button).set_pressed_no_signal(v == view)
+	for c in _body.get_children():
+		_body.remove_child(c)
 		c.queue_free()
+	match view:
+		"roster":
+			_build_roster()
+		"kit":
+			_build_kit_view()
+		"compare":
+			_build_compare_view()
+	_seen_all()
+	_refresh_live()
+
+
+# ======================================================================= 1. ROSTER & LIVE RUNS
+func _build_roster() -> void:
+	var sc := ScrollContainer.new()
+	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(sc)
+	var root := VBoxContainer.new()
+	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root.add_theme_constant_override("separation", 8)
+	sc.add_child(root)
+
+	var note := UITheme.label(
+		"UP TO %d CATS RUN FULL OFF-SCREEN SHOGGOTH SIMULATIONS USING YOUR STASH GEAR (SHARED FREELY — NO ITEM LOCKS!). TEST DIFFERENT BUILDS SIDE BY SIDE AND BANK REAL HAULS." % Balance.CREW_MAX,
+		14, UITheme.TEXT_DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(note)
+
+	var grid := GridContainer.new()
+	grid.name = "RosterGrid"
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	root.add_child(grid)
+
 	for i in Balance.CREW_MAX:
 		if i < GameState.crew.size():
-			_cards.add_child(_card(GameState.crew[i]))
+			grid.add_child(_roster_card(GameState.crew[i]))
 		else:
-			_cards.add_child(_empty_card(i))
+			grid.add_child(_empty_bay_card(i))
 
 
-func _card(e: Dictionary) -> Button:
-	var b := Button.new()
-	b.toggle_mode = true
-	b.focus_mode = Control.FOCUS_NONE
-	b.set_pressed_no_signal(int(e["id"]) == sel_id)
-	b.custom_minimum_size = Vector2(0, CARD_H)
-	b.clip_contents = true
-	b.pressed.connect(select.bind(int(e["id"])))
-	b.name = "card_%d" % int(e["id"])
-	var m := MarginContainer.new()
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 6)
-	b.add_child(m)
-	var h := HBoxContainer.new()
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", 8)
-	m.add_child(h)
+func _panel_frame() -> PanelContainer:
+	var f := PanelContainer.new()
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.078, 0.106, 0.125, 0.86)
+	sb.border_color = Color(0.294, 0.365, 0.404)
+	sb.set_border_width_all(2)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	f.add_theme_stylebox_override("panel", sb)
+	return f
+
+
+func _roster_card(e: Dictionary) -> Control:
+	var cid := int(e["id"])
+	var f := _panel_frame()
+	f.name = "card_%d" % cid
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	f.add_child(v)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	v.add_child(top)
+
 	var pic := TextureRect.new()
 	pic.texture = Art.frame_texture(WorldDB.CATS[e["coat"]]["art"], 0)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	pic.custom_minimum_size = Vector2(84, 0)
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(pic)
+	pic.custom_minimum_size = Vector2(56, 56)
+	top.add_child(pic)
+
+	var head := VBoxContainer.new()
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_theme_constant_override("separation", 1)
+	top.add_child(head)
+
+	var trd: Dictionary = WorldDB.CREW_TRAITS.get(String(e.get("trait", "")), {})
+	var nm_lbl := UITheme.label("%s  ·  %s (%s)" % [String(e["name"]).to_upper(), String(WorldDB.CATS[e["coat"]]["name"]).to_upper(), String(trd.get("name", "CAT")).to_upper()], 17, UITheme.ACCENT)
+	head.add_child(nm_lbl)
+
+	var lo := GameState.crew_loadout(e)
+	var kit_lbl := UITheme.label("BUILD: %s  ·  SHEET %s DPS" % [GameState.crew_kit_name(e).to_upper(), UITheme.compact(int(lo.get("peak_dps", 0)))], 14, UITheme.TEXT)
+	head.add_child(kit_lbl)
+
+	var perk_lbl := UITheme.label("PERKS: %s · %s" % [String(WorldDB.CREW_PERKS[e["coat"]]["short"]).to_upper(), String(trd.get("text", "")).to_upper()], 13, UITheme.TEXT_DIM)
+	perk_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head.add_child(perk_lbl)
+
+	var st_lbl := UITheme.label("", 15, UITheme.GOOD)
+	st_lbl.name = "LiveLine"
+	v.add_child(st_lbl)
+
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override("separation", 8)
+	v.add_child(bars)
+	var hp_bar := PixelBar.new()
+	hp_bar.custom_minimum_size = Vector2(0, 10)
+	hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hp_bar.fill_color = UITheme.GOOD
+	bars.add_child(hp_bar)
+	var heat_bar := PixelBar.new()
+	heat_bar.custom_minimum_size = Vector2(0, 10)
+	heat_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heat_bar.fill_color = UITheme.HOT
+	bars.add_child(heat_bar)
+
+	var sub_lbl := UITheme.label("", 13, UITheme.TEXT_DIM)
+	sub_lbl.name = "SubLine"
+	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(sub_lbl)
+
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 6)
+	v.add_child(btns)
+
+	var running := GameState.crew_running(cid)
+	var run_b := UITheme.button("RECALL & BANK" if running else "RUN ONCE", "icon_flame")
+	run_b.name = "RunBtn_%d" % cid
+	run_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	run_b.custom_minimum_size = Vector2(0, 34)
+	run_b.add_theme_font_size_override("font_size", 14)
+	run_b.pressed.connect(func():
+		Sfx.play("ui_click", -8.0)
+		if GameState.crew_running(cid):
+			GameState.crew_stop_run(cid, true)
+		else:
+			GameState.crew_start_run(cid))
+	btns.add_child(run_b)
+
+	var looping := bool(e.get("loop", false))
+	var loop_b := UITheme.button("LOOP: ON" if looping else "LOOP: OFF")
+	loop_b.name = "LoopBtn_%d" % cid
+	loop_b.toggle_mode = true
+	loop_b.set_pressed_no_signal(looping)
+	loop_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	loop_b.custom_minimum_size = Vector2(0, 34)
+	loop_b.add_theme_font_size_override("font_size", 14)
+	if looping:
+		loop_b.add_theme_color_override("font_color", UITheme.GOOD)
+	loop_b.pressed.connect(func():
+		Sfx.play("ui_click", -8.0)
+		GameState.crew_set_loop(cid, not bool(e.get("loop", false))))
+	btns.add_child(loop_b)
+
+	var kit_b := UITheme.button("KIT & TELEMETRY")
+	kit_b.name = "EditKit_%d" % cid
+	kit_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kit_b.custom_minimum_size = Vector2(0, 34)
+	kit_b.add_theme_font_size_override("font_size", 14)
+	kit_b.pressed.connect(func():
+		Sfx.play("ui_click", -8.0)
+		sel_id = cid
+		show_view("kit"))
+	btns.add_child(kit_b)
+
+	_live_rows.append({"id": cid, "st": st_lbl, "sub": sub_lbl, "hp": hp_bar, "heat": heat_bar, "bars": bars})
+	return f
+
+
+func _empty_bay_card(i: int) -> Control:
+	var f := _panel_frame()
+	f.name = "open_%d" % i
 	var v := VBoxContainer.new()
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 0)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(v)
-	var unseen: bool = not e.get("report", {}).is_empty() and not bool(e["report"].get("seen", true))
-	v.add_child(_lbl(String(e["name"]).to_upper() + ("  •" if unseen else ""), 18, UITheme.ACCENT))
-	var knack := _lbl("%s · %s" % [String(WorldDB.CATS[e["coat"]]["name"]).to_upper(), String(WorldDB.CREW_PERKS[e["coat"]]["short"]).to_upper()], 13, UITheme.TEXT_DIM)
-	v.add_child(knack)
-	var trd: Dictionary = WorldDB.CREW_TRAITS.get(String(e.get("trait", "")), {})       # v0.9.29
-	if not trd.is_empty():
-		v.add_child(_lbl(String(trd["name"]).to_upper(), 13, UITheme.GOOD))
-	var st := _lbl("", 15, UITheme.TEXT)
-	v.add_child(st)
-	var bar := PixelBar.new()
-	bar.custom_minimum_size = Vector2(0, 10)
-	bar.fill_color = UITheme.ACCENT
-	bar.visible = GameState.crew_away(e)
-	v.add_child(bar)
-	_live.append({"id": int(e["id"]), "kind": "card", "label": st, "bar": bar})
-	_status_into(e, st, bar)
-	b.tooltip_text = "%s, %s\nKnack: %s\nTrait: %s\n%d trip%s, %d kills" % [e["name"], String(WorldDB.CATS[e["coat"]]["name"]).to_lower(),
-		WorldDB.CREW_PERKS[e["coat"]]["text"], String(trd.get("text", "none")), int(e.get("trips", 0)), "" if int(e.get("trips", 0)) == 1 else "s", int(e.get("kills", 0))]
-	return b
-
-
-func _empty_card(i: int) -> Button:
-	var b := UITheme.button("")
-	b.custom_minimum_size = Vector2(0, CARD_H * 0.62)
-	b.disabled = true
-	b.name = "open_%d" % i
+	v.add_theme_constant_override("separation", 4)
+	f.add_child(v)
 	var cost: int = int(Balance.CREW_HIRE_COSTS[clampi(i, 0, Balance.CREW_HIRE_COSTS.size() - 1)])
-	b.text = "OPEN SPOT: HIRE A CAT AT THE COUNTER (%s)" % UITheme.money(cost) if i == GameState.crew.size() else "OPEN SPOT"
-	b.clip_text = true
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	b.add_theme_font_size_override("font_size", 15)
-	b.tooltip_text = "Hire the cat on the counter with its HIRE button. Up to %d cats." % Balance.CREW_MAX
-	return b
+	v.add_child(UITheme.label("CREW BAY %d  ·  OPEN" % (i + 1), 16, UITheme.TEXT_DIM))
+	var msg := ("NEXT HIRE ON CATS TAB: %s" % UITheme.money(cost)) if i == GameState.crew.size() else ("UNLOCKS AT %s" % UITheme.money(cost))
+	v.add_child(UITheme.label(msg, 14, UITheme.CASH if i == GameState.crew.size() else UITheme.TEXT_DIM))
+	return f
 
 
-func _status_into(e: Dictionary, l: Label, bar: PixelBar) -> void:
-	match GameState.crew_status(e):
-		"away":
-			var tr: Dictionary = e["trip"]
-			l.text = "T%d %s · %s" % [int(tr["threat"]), String(WorldDB.DESTINATIONS[tr["dest"]]["name"]).to_upper(), dur(GameState.crew_trip_left(e))]
-			l.add_theme_color_override("font_color", UITheme.ACCENT)
-			if bar:
-				bar.visible = true
-				bar.set_values(GameState.crew_trip_progress(e), 1.0)
-		"resting":
-			l.text = "RESTING · READY IN " + dur(GameState.crew_rest_left(e))
-			l.add_theme_color_override("font_color", UITheme.BAD)
-			if bar:
-				bar.visible = false
-		_:
-			l.text = "HOME · READY"
-			l.add_theme_color_override("font_color", UITheme.GOOD)
-			if bar:
-				bar.visible = false
+# ======================================================================= 2. CAT KIT & RULES
+func _build_kit_view() -> void:
+	var h := HBoxContainer.new()
+	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.add_theme_constant_override("separation", 8)
+	_body.add_child(h)
 
-
-func _tick() -> void:
-	for x in _live:
-		var e := GameState.find_crew(int(x["id"]))
-		if e.is_empty() or not is_instance_valid(x["label"]):
-			continue
-		if x["kind"] == "card":
-			_status_into(e, x["label"], x["bar"])
-		elif x["kind"] == "trip" and GameState.crew_away(e):
-			(x["label"] as Label).text = "BACK IN " + dur(GameState.crew_trip_left(e))
-			(x["bar"] as PixelBar).set_values(GameState.crew_trip_progress(e), 1.0)
-		elif x["kind"] == "rest":
-			(x["label"] as Label).text = "RESTING AFTER A ROUGH TRIP: READY IN " + dur(GameState.crew_rest_left(e))
-	# a rest that ran out doesn't change the save: rebuild so SEND comes back
+	# Left rail: cat selector + Crew Training
+	var lsc := ScrollContainer.new()
+	lsc.custom_minimum_size = Vector2(210, 0)
+	lsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	h.add_child(lsc)
+	var left := PanelKit.new()
+	left.name = "CatSelectCol"
+	lsc.add_child(left)
+	left.header("Crew Roster", UITheme.ACCENT, "icon_cat", "%d / %d" % [GameState.crew.size(), Balance.CREW_MAX])
 	for e in GameState.crew:
-		if GameState.crew_status(e) == "home" and float(e.get("rest_until", 0.0)) > 0.0 and int(e["id"]) == sel_id and _side_resting:
-			_side_resting = false
-			_rebuilder.request_rebuild(rebuild)
+		var cid := int(e["id"])
+		var b := left.list_button("%s (%s)" % [String(e["name"]).to_upper(), "LIVE" if GameState.crew_running(cid) else "IDLE"],
+			WorldDB.CATS[e["coat"]]["art"], UITheme.ACCENT if cid == sel_id else UITheme.TEXT, select.bind(cid), cid == sel_id)
+		b.name = "PickCat_%d" % cid
+	left.sep()
+	left.upgrade_row("crew")
 
-
-var _side_resting := false
-
-
-func _build_report() -> void:
-	_report.clear()
 	var e := GameState.find_crew(sel_id)
 	if e.is_empty():
-		_report.note("THE CREW", UITheme.ACCENT)
-		_report.note("HIRE A CAT FROM THE CAT COUNTER (RIGHT) AND IT FIGHTS FOR YOU ON EXPEDITIONS: PICK A DESTINATION, A THREAT AND HOW LONG, AND IT COMES BACK WITH MEAT, MATERIALS AND INGREDIENTS, EVEN WHILE THE GAME IS CLOSED.")
-		_report.note("GIVE IT PARTS FROM YOUR STASH. A PART IS WORN BY ONE FIGHTER AT A TIME: YOU OR ONE CAT. A SLOT WITH NOTHING IN IT FIGHTS BARE-PAWED, ABOUT LIKE A STARTER PART.")
-		_report.note("ITS COAT IS ITS KNACK: MORE MEAT, MORE OF ONE MATERIAL, MORE INGREDIENTS, SET PIECES OR CHEMICALS.")
+		var empty_k := PanelKit.new()
+		empty_k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(empty_k)
+		empty_k.note("NO CREW CATS HIRED YET. VISIT THE CATS TAB TO HIRE UP TO %d CATS!" % Balance.CREW_MAX, UITheme.ACCENT)
 		return
-	var rep: Dictionary = e.get("report", {})
-	if rep.is_empty():
-		_report.note("NO TRIPS YET.", UITheme.TEXT_DIM)
+
+	# Middle column: Shared 7-slot equipment, fuels, armor & quick-copy
+	var msc := ScrollContainer.new()
+	msc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	msc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	msc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	h.add_child(msc)
+	var mid := PanelKit.new()
+	mid.name = "CatKitCol"
+	msc.add_child(mid)
+	_fill_cat_kit(mid, e)
+
+	# Right column: Part Picker OR Run Rules & Telemetry
+	var rsc := ScrollContainer.new()
+	rsc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	h.add_child(rsc)
+	var right := PanelKit.new()
+	right.name = "CatDetailCol"
+	rsc.add_child(right)
+	if pick_slot != "":
+		_fill_slot_picker(right, e, pick_slot)
+	else:
+		_fill_rules_and_telemetry(right, e)
+
+
+func _fill_cat_kit(kit: PanelKit, e: Dictionary) -> void:
+	var G := GameState
+	var cid := int(e["id"])
+	var lo := G.crew_loadout(e)
+	kit.header("%s's Build" % e["name"], UITheme.ACCENT, WorldDB.CATS[e["coat"]]["art"],
+		"1:1 player combat stats · %s sheet DPS" % UITheme.compact(int(lo.get("peak_dps", 0))))
+
+	var qrow := HBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 4)
+	kit.add_child(qrow)
+	var cp := UITheme.button("COPY MY WORN KIT")
+	cp.name = "CopyPlayerKit"
+	cp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cp.custom_minimum_size = Vector2(0, 32)
+	cp.add_theme_font_size_override("font_size", 13)
+	cp.pressed.connect(func():
+		G.crew_copy_player(cid)
+		Sfx.play("ui_click", -8.0))
+	qrow.add_child(cp)
+
+	var fb := UITheme.button("FILL BEST")
+	fb.name = "FillBestKit"
+	fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fb.custom_minimum_size = Vector2(0, 32)
+	fb.add_theme_font_size_override("font_size", 13)
+	fb.pressed.connect(func():
+		G.crew_fill(cid)
+		Sfx.play("ui_click", -8.0))
+	qrow.add_child(fb)
+
+	if not G.loadouts.is_empty():
+		var lob := OptionButton.new()
+		lob.name = "LoadSavedLoadout"
+		lob.focus_mode = Control.FOCUS_NONE
+		lob.custom_minimum_size = Vector2(0, 32)
+		lob.add_theme_font_size_override("font_size", 14)
+		lob.add_item("LOAD SAVED LOADOUT...")
+		for i in G.loadouts.size():
+			lob.add_item(String(G.loadouts[i].get("name", "Loadout %d" % (i + 1))).to_upper())
+		lob.select(0)
+		lob.item_selected.connect(func(idx):
+			if idx > 0:
+				G.crew_apply_loadout(cid, idx - 1)
+				Sfx.play("ui_click", -8.0))
+		kit.add_child(lob)
+
+	var ads := G.custom_ads + BuildAds.ADS
+	if not ads.is_empty():
+		var aob := OptionButton.new()
+		aob.name = "EquipBuildOrder"
+		aob.focus_mode = Control.FOCUS_NONE
+		aob.custom_minimum_size = Vector2(0, 32)
+		aob.add_theme_font_size_override("font_size", 14)
+		aob.add_item("EQUIP SHOWROOM / CUSTOM BUILD...")
+		var ad_ids := [""]
+		for ad in ads:
+			aob.add_item(String(ad.get("product", ad.get("id", ""))).to_upper())
+			ad_ids.append(String(ad["id"]))
+		aob.select(0)
+		aob.item_selected.connect(func(idx):
+			if idx > 0:
+				G.crew_equip_ad(cid, ad_ids[idx])
+				Sfx.play("ui_click", -8.0))
+		kit.add_child(aob)
+
+	kit.sep()
+	kit.note("7 EQUIPMENT SLOTS (CLICK A SLOT TO PICK ANY STASH ITEM — SHARED WITH YOU & OTHER CATS):", UITheme.ACCENT)
+	var eq: Dictionary = e.get("equipped", {})
+	for slot in ItemDB.SLOTS:
+		var it := G.find_item(int(eq.get(slot, 0)))
+		var txt := "%s: %s" % [String(ItemDB.SLOT_NAMES[slot]).to_upper(), G.item_name(it).to_upper() if not it.is_empty() else "(EMPTY — USING BASELINE)"]
+		var col := ItemDB.tier_color(G.item_tier(it)) if not it.is_empty() else UITheme.TEXT_DIM
+		var sb := kit.list_button(txt, ItemDB.SLOT_ICONS[slot], col, func():
+			pick_slot = "" if pick_slot == slot else slot
+			rebuild(), pick_slot == slot)
+		sb.name = "CatSlot_" + slot
+
+	kit.sep()
+	var mounts := G.crew_mounts(e)
+	kit.note("FUEL TANKS (%d MOUNT%s):" % [mounts, "" if mounts == 1 else "S"], UITheme.ACCENT)
+	var built := G.built_fuels()
+	var tk: Array = e.get("tanks", [])
+	for m in mounts:
+		var cur_f := String((tk[m] as Dictionary).get("fuel", "")) if m < tk.size() and tk[m] is Dictionary else ("fuel_lard" if m == 0 else "")
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		kit.add_child(row)
+		var ml := UITheme.label("TANK %d" % (m + 1), 14, UITheme.TEXT_DIM)
+		ml.custom_minimum_size = Vector2(68, 0)
+		row.add_child(ml)
+		var fob := OptionButton.new()
+		fob.name = "CatFuel_%d" % m
+		fob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fob.focus_mode = Control.FOCUS_NONE
+		var fids := []
+		if m > 0:
+			fob.add_item("(EMPTY)")
+			fids.append("")
+		for fid in built:
+			fob.add_item(String(FuelDB.FUELS[fid]["name"]).to_upper())
+			fids.append(fid)
+		fob.select(maxi(0, fids.find(cur_f)))
+		fob.item_selected.connect(func(idx):
+			G.crew_set_fuel(cid, m, String(fids[idx])))
+		row.add_child(fob)
+
+	kit.note("ARMOR:", UITheme.ACCENT)
+	var arm_ob := OptionButton.new()
+	arm_ob.name = "CatArmor"
+	arm_ob.focus_mode = Control.FOCUS_NONE
+	var cur_arm := str(e.get("armor", G.armor_id))
+	var arm_ids := []
+	for aid in G.owned_armors:
+		if ItemDB.ARMORS.has(aid):
+			var ad: Dictionary = ItemDB.ARMORS[aid]
+			arm_ob.add_item("%s (POOL %d · REGEN %.2f/S)" % [String(ad["name"]).to_upper(), int(ad["pool"]), float(ad["regen"])])
+			arm_ids.append(aid)
+	arm_ob.select(maxi(0, arm_ids.find(cur_arm)))
+	arm_ob.item_selected.connect(func(idx):
+		G.crew_set_armor(cid, String(arm_ids[idx])))
+	kit.add_child(arm_ob)
+
+	kit.sep()
+	kit.stat("Flow / Cone / Range", "%.1f/s · %d° · %d" % [float(lo["flow"]), int(lo["cone"]), int(lo["range"])])
+	kit.stat("Heat cap / Cool", "%d · %.1f/s" % [int(lo["heat_cap"]), float(lo["cool"])])
+	kit.stat("HP / Armor pool", "%d HP · %.1f armor" % [Balance.PLAYER_MAX_HP + int(lo.get("bonus_hp", 0)), float(lo["armor_pool"])])
+	for sl in lo.get("set_lines", []):
+		kit.note(String(sl).to_upper(), Color(ItemDB.SET_PIECE_COLOR))
+	for xl in lo.get("exotic_lines", []):
+		kit.note(String(xl).to_upper(), Color(ItemDB.EXOTIC_COLOR))
+
+
+func _fill_slot_picker(kit: PanelKit, e: Dictionary, slot: String) -> void:
+	var G := GameState
+	var cid := int(e["id"])
+	kit.header("Pick %s" % ItemDB.SLOT_NAMES[slot], UITheme.ACCENT, ItemDB.SLOT_ICONS[slot], "shared stash — zero locks")
+	var back := kit.action("← BACK TO RUN RULES & TELEMETRY", {}, func():
+		pick_slot = ""
+		rebuild(), true)
+	back.name = "CloseSlotPicker"
+	var cur_uid := int(e.get("equipped", {}).get(slot, 0))
+	if cur_uid > 0:
+		kit.action("UNEQUIP SLOT", {}, func():
+			G.crew_unassign(cid, slot)
+			pick_slot = ""
+			rebuild(), true)
+	var parts := G.crew_free_parts(slot)
+	if parts.is_empty():
+		kit.note("NO PARTS FOR THIS SLOT IN STASH.", UITheme.TEXT_DIM)
 		return
-	var ok := bool(rep.get("ok", true))
-	var head := "LAST TRIP: %s · THREAT %d · %s" % [String(WorldDB.DESTINATIONS.get(rep.get("dest", "outskirts"), {}).get("name", "?")).to_upper(),
-		int(rep.get("threat", 0)), _len_text(int(rep.get("minutes", 0)))]
-	_report.note(head, UITheme.ACCENT)
-	var how := "WENT WELL" if ok else "WENT WRONG: IT CAME HOME EARLY WITH PART OF THE HAUL"
-	if bool(rep.get("recalled", false)):
-		how = ("RECALLED EARLY" if ok else "RECALLED, AND IT WENT WRONG")
-	_report.note(how, UITheme.GOOD if ok else UITheme.BAD)
-	_report.note(GameState.crew_report_text(rep).to_upper(), UITheme.TEXT)
-	var keys: Array = rep.get("keystones", [])
-	if not keys.is_empty():
-		_report.note("KEYSTONE: " + ", ".join(PackedStringArray(keys)).to_upper(), Color("ff5a2a"))
-	var kept: Array = rep.get("kept", [])
-	if not kept.is_empty():
-		var shown := kept.slice(0, 8)
-		_report.note("KEPT: " + ", ".join(PackedStringArray(shown)).to_upper() + (" +%d MORE" % (kept.size() - 8) if kept.size() > 8 else ""), UITheme.TEXT_DIM)
-	if int(rep.get("filtered", 0)) > 0:
-		_report.note("THE LOOT FILTER SCRAPPED %d FOR %s" % [int(rep["filtered"]), GameState.gains_text(rep.get("filtered_gains", {}))], UITheme.TEXT_DIM)
-	if int(rep.get("cuts", 0)) > 0:
-		_report.note("THE MEAT IS IN THE KITCHEN, RAW: SAUCE IT BEFORE IT SPOILS.", UITheme.TEXT_DIM)
+	for it in parts:
+		var uid := int(it["uid"])
+		var shared := []
+		if G.is_equipped(uid):
+			shared.append("YOU")
+		for w in G.crew_wearers(uid):
+			if w != String(e["name"]):
+				shared.append(String(w).to_upper())
+		var share_tag := ("  [SHARED: %s]" % ", ".join(PackedStringArray(shared))) if not shared.is_empty() else ""
+		var btn := kit.list_button(G.item_name(it).to_upper() + share_tag, ItemDB.SLOT_ICONS[slot],
+			UITheme.GOOD if uid == cur_uid else ItemDB.tier_color(G.item_tier(it)),
+			func():
+				G.crew_assign(cid, uid)
+				Sfx.play("equip", -8.0)
+				pick_slot = ""
+				rebuild(),
+			uid == cur_uid)
+		btn.name = "PickPart_%d" % uid
 
 
-# ======================================================================= the kit (middle)
-func _build_kit() -> void:
-	_kit.clear()
-	var e := GameState.find_crew(sel_id)
-	if e.is_empty():
-		_kit.note("NO CAT SELECTED.", UITheme.TEXT_DIM)
-		return
-	var nm := String(e["name"]).to_upper()
-	_kit.header("WHAT MAKES %s" % nm, UITheme.ACCENT, WorldDB.CATS[e["coat"]]["art"], "cats wear no parts (v0.9.29)")
-	var cd: Dictionary = WorldDB.CATS[e["coat"]]
-	_kit.stat("Coat", String(cd["name"]), GameState.cat_reward_color(String(e["coat"])))
-	_kit.note("KNACK: " + String(WorldDB.CREW_PERKS[e["coat"]]["text"]).to_upper(), UITheme.TEXT)
-	var trd: Dictionary = WorldDB.CREW_TRAITS.get(String(e.get("trait", "")), {})
-	if not trd.is_empty():
-		_kit.stat("Trait", String(trd["name"]), UITheme.GOOD)
-		_kit.note(String(trd["text"]).to_upper(), UITheme.TEXT)
-	_kit.sep()
-	var lvl := int(GameState.upgrades.get("crew", 0))
-	_kit.stat("Crew Training", "level %d / %d" % [lvl, GameState.upgrade_max("crew")], UITheme.ACCENT)
-	var base := Balance.CREW_HOLD_BASE + Balance.CREW_HOLD_PER_LEVEL * lvl
-	_kit.note("EVERY CAT HOLDS ABOUT THREAT %s FROM TRAINING (%s + %s A LEVEL)%s." % [
-		str(snappedf(base, 0.1)).trim_suffix(".0"), str(int(Balance.CREW_HOLD_BASE)), str(int(Balance.CREW_HOLD_PER_LEVEL)),
-		(", %s%s FOR ITS TRAIT" % [("+" if float(trd.get("hold", 0.0)) > 0.0 else ""), str(int(trd.get("hold", 0.0)))]) if float(trd.get("hold", 0.0)) != 0.0 else ""], UITheme.TEXT_DIM)
-	if trd.has("hold_theme"):
-		_kit.note("AND %d MORE ON THE %s MAPS." % [int(trd.get("hold_bonus", 0.0)), String(WorldDB.THEMES[trd["hold_theme"]]["name"]).to_upper()], UITheme.TEXT_DIM)
-	_kit.upgrade_row("crew")
-	_kit.note("TRAINING IS BOUGHT HERE OR AT THE CAT COUNTER; THE OVERSEER'S CAT COUNTER GROUP BUYS IT TOO.", UITheme.TEXT_DIM)
-	_kit.sep()
-	_kit.stat("Trips", str(int(e.get("trips", 0))))
-	_kit.stat("Kills", UITheme.grouped(int(e.get("kills", 0))))
+func _fill_rules_and_telemetry(kit: PanelKit, e: Dictionary) -> void:
+	var G := GameState
+	var cid := int(e["id"])
+	kit.header("Off-Screen Shoggoth Rules", UITheme.ACCENT, "icon_shoggoth", "runs in real time (and settles offline)")
 
-
-func _build_side() -> void:
-	_side.clear()
-	_side_resting = false
-	var e := GameState.find_crew(sel_id)
-	if e.is_empty():
-		_side.header("THE CAT CREW", UITheme.ACCENT, "icon_cat", "up to %d cats fight for you" % Balance.CREW_MAX)
-		_side.note("THE FIRST HIRE COSTS %s, THEN %s AND %s. HIRE THE CAT ON THE COUNTER WITH ITS HIRE BUTTON." % [
-			UITheme.money(Balance.CREW_HIRE_COSTS[0]), UITheme.money(Balance.CREW_HIRE_COSTS[1]), UITheme.money(Balance.CREW_HIRE_COSTS[2])])
-		return
-	_planner(e)
-
-
-func _planner(e: Dictionary) -> void:
-	var nm := String(e["name"]).to_upper()
-	var status := GameState.crew_status(e)
-	if status == "away":
-		_away(e)
-		return
-	var trd: Dictionary = WorldDB.CREW_TRAITS.get(String(e.get("trait", "")), {})
-	_side.header("SEND %s OUT" % nm, UITheme.ACCENT, WorldDB.CATS[e["coat"]]["art"], "%s · %s" % [String(WorldDB.CREW_PERKS[e["coat"]]["short"]), String(trd.get("name", ""))])
-	if status == "resting":
-		_side_resting = true
-		var rl := _side.note("RESTING AFTER A ROUGH TRIP: READY IN " + dur(GameState.crew_rest_left(e)), UITheme.BAD)
-		_live.append({"id": int(e["id"]), "kind": "rest", "label": rl, "bar": null})
-	var dest := _dest(e)
-	# where
-	var dd := OptionButton.new()
-	dd.name = "dest"
-	dd.focus_mode = Control.FOCUS_NONE
-	dd.custom_minimum_size = Vector2(0, 36)
-	dd.add_theme_font_size_override("font_size", 16)
-	var ids := []
+	# Destination
+	kit.note("DESTINATION:", UITheme.ACCENT)
+	var dob := OptionButton.new()
+	dob.name = "CatDest"
+	dob.focus_mode = Control.FOCUS_NONE
+	var dests := []
+	var cur_d := String(e.get("dest", G.destination))
 	for d in WorldDB.DEST_ORDER:
-		if GameState.dest_unlocked(d):
-			ids.append(d)
-			dd.add_item(String(WorldDB.DESTINATIONS[d]["name"]).to_upper())
-	dd.select(maxi(0, ids.find(dest)))
-	dd.item_selected.connect(func(i):
-		plan["dest"] = ids[i]
-		plan["threat"] = -1
-		rebuild())
-	_side.add_child(dd)
-	var hold := GameState.crew_hold(e, dest)
-	var mx := GameState.crew_max_threat()
-	var threat := int(plan["threat"])
-	if threat < 0:
-		threat = GameState.crew_safe_threat(hold)
-	threat = clampi(threat, 0, mx)
-	var hl := _side.note("%s HOLDS ABOUT THREAT %.1f HERE (YOU'VE BEEN TO %d). CREW TRAINING RAISES IT FOR EVERY CAT." % [nm, hold, mx], UITheme.TEXT)
-	hl.name = "hold"
-	# how deep
-	var tr := HBoxContainer.new()
-	tr.add_theme_constant_override("separation", 3)
-	_side.add_child(tr)
-	var minus := _small_btn("-", _set_threat.bind(threat - 1), threat > 0)
-	minus.name = "threat_down"
-	tr.add_child(minus)
-	var tl := UITheme.label("THREAT %d" % threat, UITheme.SIZE_NORMAL, UITheme.ACCENT)
-	tl.name = "threat"
-	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tl.tooltip_text = "No deeper than you've been yourself (threat %d)" % mx
-	tl.mouse_filter = Control.MOUSE_FILTER_PASS
-	tr.add_child(tl)
-	var plus := _small_btn("+", _set_threat.bind(threat + 1), threat < mx)
-	plus.name = "threat_up"
-	tr.add_child(plus)
-	var safe := _small_btn("SAFE", _set_threat.bind(-1), true)
-	safe.tooltip_text = "The highest threat with at least 85% odds"
-	tr.add_child(safe)
-	# how long
-	var lr := HBoxContainer.new()
-	lr.add_theme_constant_override("separation", 3)
-	_side.add_child(lr)
-	for m in Balance.CREW_TRIP_MINUTES:
-		var c := _small_btn(_len_text(int(m)), _set_minutes.bind(int(m)), true)
-		c.toggle_mode = true
-		c.set_pressed_no_signal(int(plan["minutes"]) == int(m))
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.name = "len_%d" % int(m)
-		lr.add_child(c)
-	var minutes := int(plan["minutes"])
-	var odds := GameState.crew_odds(hold, threat)
-	var kills := GameState.crew_trip_kills(hold, threat, minutes, String(e.get("trait", "")))
-	var ex := GameState.crew_expect(String(e["coat"]), dest, threat, kills, String(e.get("trait", "")))
-	var ol := _side.note("ODDS OF A CLEAN TRIP: %d%%" % int(round(odds * 100)), _grade(odds, 0.6, 0.85))
-	ol.name = "odds"
-	# v0.9.88: a cat brings no parts: the place's material and its mutants', by the hour
-	var nr := GameState.crew_named_rates(String(e["coat"]), threat, minutes / 60.0, String(e.get("trait", "")))
-	var nt := "~%s %s, ~%s MUTANT MATERIALS" % [_amount(float(nr["place"])), RecipeDB.mat_name(RecipeDB.place_id(dest)).to_upper(), _amount(float(nr["mutant"]))]
-	if float(nr["trophy"]) > 0.0:
-		nt += ", ~%s %s" % [_amount(float(nr["trophy"])), RecipeDB.mat_name(RecipeDB.trophy_id(dest)).to_upper()]
-	var haul_l := _side.note("ABOUT %s KILLS: ~%s RAW CUTS, %s, PLUS SCRAP, CHEMICALS, BITS AND INGREDIENTS." % [UITheme.grouped(kills), UITheme.grouped(int(ex["cuts"])), nt], UITheme.TEXT)
-	haul_l.name = "haul"
-	var send := _side.action("SEND %s FOR %s" % [nm, _len_text(minutes)], {}, _send.bind(dest, threat, minutes), status == "home")
-	send.name = "send"
-	send.custom_minimum_size = Vector2(0, 44)
-	_side.note("IF IT GOES WRONG IT COMES HOME EARLY WITH %d-%d%% OF THE HAUL AND RESTS %s." % [
-		int(Balance.CREW_FAIL_HAUL_MIN * 100), int(Balance.CREW_FAIL_HAUL_MAX * 100),
-		dur(maxf(Balance.CREW_REST_MIN, Balance.CREW_REST_FRAC * minutes * 60.0))])
-	_side.sep()
-	var armed := Time.get_ticks_msec() - _dismiss_at < 5000
-	var dis := _side.action("CONFIRM: LET %s GO" % nm if armed else "LET %s GO" % nm, {}, _dismiss)
-	dis.name = "dismiss"
-	dis.tooltip_text = "Frees the spot on the crew."
-	if armed:
-		dis.add_theme_color_override("font_color", UITheme.BAD)
+		if G.dest_unlocked(d):
+			var th := String(WorldDB.DESTINATIONS[d]["theme"]).to_upper()
+			dob.add_item("%s (%s · BEST T%d)" % [String(WorldDB.DESTINATIONS[d]["name"]).to_upper(), th, int(G.best_threat_at.get(d, 0))])
+			dests.append(d)
+	dob.select(maxi(0, dests.find(cur_d)))
+	dob.item_selected.connect(func(idx):
+		G.crew_set_dest(cid, String(dests[idx])))
+	kit.add_child(dob)
+
+	# Start threat mode
+	kit.note("START THREAT:", UITheme.ACCENT)
+	var sm_row := HBoxContainer.new()
+	sm_row.add_theme_constant_override("separation", 4)
+	kit.add_child(sm_row)
+	var cur_sm := String(e.get("start_mode", "auto"))
+	for pair in [["auto", "SMART AUTO"], ["zero", "THREAT 0"], ["dial", "MAP DIAL"]]:
+		var sb := UITheme.button(pair[1])
+		sb.name = "StartMode_" + pair[0]
+		sb.toggle_mode = true
+		sb.set_pressed_no_signal(cur_sm == pair[0])
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.custom_minimum_size = Vector2(0, 32)
+		sb.add_theme_font_size_override("font_size", 13)
+		sb.pressed.connect(func(): G.crew_set_start_mode(cid, pair[0], G.start_threat(cur_d)))
+		sm_row.add_child(sb)
+
+	# Extraction / Build Test rule
+	kit.note("EXTRACTION RULE:", UITheme.ACCENT)
+	var tm_row := HBoxContainer.new()
+	tm_row.add_theme_constant_override("separation", 4)
+	kit.add_child(tm_row)
+	var cur_tm := String(e.get("truck_mode", "hurt"))
+	for pair in [["hurt", "PUSH UNTIL HURT (TEST)"], ["auto", "SAFE AUTO"], ["threat", "AT THREAT %d" % int(e.get("truck_at", 10))]]:
+		var tb := UITheme.button(pair[1])
+		tb.name = "TruckMode_" + pair[0]
+		tb.toggle_mode = true
+		tb.set_pressed_no_signal(cur_tm == pair[0])
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.custom_minimum_size = Vector2(0, 32)
+		tb.add_theme_font_size_override("font_size", 13)
+		tb.pressed.connect(func(): G.crew_set_truck_mode(cid, pair[0]))
+		tm_row.add_child(tb)
+
+	var arow := HBoxContainer.new()
+	arow.add_theme_constant_override("separation", 6)
+	kit.add_child(arow)
+	var running := G.crew_running(cid)
+	var rb := UITheme.button("RECALL & BANK NOW" if running else "START RUN NOW", "icon_flame")
+	rb.name = "DetailRunBtn"
+	rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rb.custom_minimum_size = Vector2(0, 38)
+	rb.pressed.connect(func():
+		if G.crew_running(cid):
+			G.crew_stop_run(cid, true)
+		else:
+			G.crew_start_run(cid))
+	arow.add_child(rb)
+
+	var lp := bool(e.get("loop", false))
+	var lb := UITheme.button("AUTO-LOOP: ON" if lp else "AUTO-LOOP: OFF")
+	lb.name = "DetailLoopBtn"
+	lb.toggle_mode = true
+	lb.set_pressed_no_signal(lp)
+	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lb.custom_minimum_size = Vector2(0, 38)
+	if lp:
+		lb.add_theme_color_override("font_color", UITheme.GOOD)
+	lb.pressed.connect(func(): G.crew_set_loop(cid, not bool(e.get("loop", false))))
+	arow.add_child(lb)
+
+	kit.sep()
+	var tel: Dictionary = e.get("telemetry", {})
+	kit.header("Build Telemetry", UITheme.ACCENT, "icon_flame", "last completed Shoggoth run")
+	if tel.is_empty():
+		kit.note("NO COMPLETED SHOGGOTH RUN YET. CLICK START RUN NOW TO MEASURE THIS BUILD!", UITheme.TEXT_DIM)
+	else:
+		var ok := bool(tel.get("extracted", false))
+		kit.stat("Outcome", String(tel.get("reason", "")), UITheme.GOOD if ok else UITheme.BAD)
+		kit.stat("Destination & Max Threat", "%s · T%.2f (from T%d)" % [String(WorldDB.DESTINATIONS.get(tel.get("dest", "outskirts"), {}).get("name", "?")), float(tel.get("threat_f", 0.0)), int(tel.get("start_threat", 0))], UITheme.ACCENT)
+		kit.stat("Combat DPS (Peak / Avg)", "%s / %s DPS (Sheet %s)" % [UITheme.compact(int(tel.get("peak_dps", 0))), UITheme.compact(int(tel.get("avg_dps", 0))), UITheme.compact(int(tel.get("sheet_dps", 0)))], UITheme.GOOD)
+		kit.stat("Kills / Elites / Bosses", "%d / %d / %d in %s" % [int(tel.get("kills", 0)), int(tel.get("elites", 0)), int(tel.get("bosses", 0)), UITheme.time_text(float(tel.get("time", 0.0)))])
+		var top_c: Array = tel.get("top_channels", [])
+		if not top_c.is_empty():
+			var parts := []
+			for pair in top_c:
+				parts.append("%s %d%%" % [String(pair[0]).to_upper(), int(round(float(pair[1]) * 100.0))])
+			kit.note("DAMAGE CHANNELS: " + "  ·  ".join(PackedStringArray(parts)), UITheme.TEXT)
+		var top_bc: Array = tel.get("top_boss_channels", [])
+		if not top_bc.is_empty():
+			var bparts := []
+			for pair in top_bc:
+				bparts.append("%s %d%%" % [String(pair[0]).to_upper(), int(round(float(pair[1]) * 100.0))])
+			kit.note("BOSS CHANNELS: " + "  ·  ".join(PackedStringArray(bparts)), UITheme.ACCENT)
+		var hist: Array = e.get("history", [])
+		if hist.size() > 1:
+			var hlines := []
+			for h in hist:
+				hlines.append("T%.1f (%s, %s peak)" % [float(h.get("threat_f", 0.0)), "OK" if bool(h.get("extracted", false)) else "DIED", UITheme.compact(int(h.get("peak_dps", 0)))])
+			kit.note("RECENT %d RUNS: %s" % [hist.size(), "  |  ".join(PackedStringArray(hlines))], UITheme.TEXT_DIM)
+
+	kit.sep()
+	var dis := kit.action("DISMISS %s FROM CREW" % String(e["name"]).to_upper(), {}, func():
+		G.dismiss_crew(cid), not running)
+	dis.name = "DismissCat"
 
 
-func _away(e: Dictionary) -> void:
-	var tr: Dictionary = e["trip"]
-	var nm := String(e["name"]).to_upper()
-	_side.header("%s IS OUT" % nm, UITheme.ACCENT, WorldDB.CATS[e["coat"]]["art"], String(WorldDB.CREW_PERKS[e["coat"]]["text"]))
-	_side.note("%s · THREAT %d · %s TRIP" % [String(WorldDB.DESTINATIONS[tr["dest"]]["name"]).to_upper(), int(tr["threat"]), _len_text(int(tr["minutes"]))], UITheme.TEXT)
-	var bar := _side.bar(GameState.crew_trip_progress(e), 1.0, UITheme.ACCENT, 18.0)
-	var tl := _side.note("BACK IN " + dur(GameState.crew_trip_left(e)), UITheme.ACCENT)
-	tl.name = "left"
-	_live.append({"id": int(e["id"]), "kind": "trip", "label": tl, "bar": bar})
-	_side.note("ODDS OF A CLEAN TRIP: %d%% · ABOUT %s KILLS" % [int(round(float(tr["odds"]) * 100)), UITheme.grouped(int(tr["kills"]))], _grade(float(tr["odds"]), 0.6, 0.85))
-	_side.note("ITS PARTS ARE OUT WITH IT: NO ONE ELSE CAN WEAR, REFINE OR SCRAP THEM TILL IT'S BACK.", UITheme.TEXT_DIM)
-	_side.sep()
-	var rc := _side.action("RECALL NOW", {}, _recall)
-	rc.name = "recall"
-	rc.tooltip_text = "Brings it home now with what it has so far. The trip's odds still apply."
+# ======================================================================= 3. BUILD COMPARE
+func _build_compare_view() -> void:
+	var sc := ScrollContainer.new()
+	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(sc)
+	var root := VBoxContainer.new()
+	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root.add_theme_constant_override("separation", 6)
+	sc.add_child(root)
+
+	root.add_child(UITheme.label("SIDE-BY-SIDE BUILD TELEMETRY COMPARISON (YOUR LAST RUN VS ALL %d CREW CATS)" % Balance.CREW_MAX, 16, UITheme.ACCENT))
+	root.add_child(_compare_header())
+
+	# Player's last run row
+	var lr: Dictionary = GameState.last_run
+	if not lr.is_empty():
+		var p_lo := GameState.compute_loadout()
+		var p_dmg := 0.0
+		for v in (lr.get("channels", {}) as Dictionary).values():
+			p_dmg += float(v)
+		var p_dur := maxf(1.0, float(lr.get("time", 1.0)))
+		var p_top: Array = _CrewSim.top_shares(lr.get("channels", {}), 2)
+		var p_ch := ", ".join(PackedStringArray(p_top.map(func(x): return "%s %d%%" % [String(x[0]).to_upper(), int(round(float(x[1]) * 100.0))])))
+		root.add_child(_compare_row("YOU (LAST RUN)", String(WorldDB.DESTINATIONS.get(lr.get("dest", "outskirts"), {}).get("name", "?")),
+			"T%.1f" % float(lr.get("threat_f", lr.get("threat", 0))), UITheme.compact(int(p_lo.get("peak_dps", 0))),
+			"—", UITheme.compact(int(p_dmg / p_dur)), str(int(lr.get("bosses", 0))),
+			UITheme.time_text(p_dur), p_ch if p_ch != "" else "—",
+			"EXTRACTED" if bool(lr.get("extracted", false)) else "ROASTED", UITheme.ACCENT))
+
+	for e in GameState.crew:
+		var cid := int(e["id"])
+		var lo := GameState.crew_loadout(e)
+		var tel: Dictionary = e.get("telemetry", {})
+		var live := GameState.crew_live(cid)
+		if bool(live.get("running", false)):
+			root.add_child(_compare_row("%s · %s" % [String(e["name"]).to_upper(), GameState.crew_kit_name(e).to_upper()],
+				String(WorldDB.DESTINATIONS.get(live["dest"], {}).get("name", "?")),
+				"T%.1f (LIVE)" % float(live["threat"]), UITheme.compact(int(lo.get("peak_dps", 0))),
+				UITheme.compact(int(live["peak_dps"])), UITheme.compact(int(live["avg_dps"])),
+				str(int(live["bosses"])), UITheme.time_text(float(live["time"])), "RUNNING NOW...", "IN PROGRESS", UITheme.GOOD))
+		elif not tel.is_empty():
+			var top_c: Array = tel.get("top_channels", [])
+			var ch_txt := ", ".join(PackedStringArray(top_c.slice(0, 2).map(func(x): return "%s %d%%" % [String(x[0]).to_upper(), int(round(float(x[1]) * 100.0))])))
+			root.add_child(_compare_row("%s · %s" % [String(e["name"]).to_upper(), String(tel.get("kit_name", GameState.crew_kit_name(e))).to_upper()],
+				String(WorldDB.DESTINATIONS.get(tel.get("dest", "outskirts"), {}).get("name", "?")),
+				"T%.2f" % float(tel.get("threat_f", 0.0)), UITheme.compact(int(tel.get("sheet_dps", lo.get("peak_dps", 0)))),
+				UITheme.compact(int(tel.get("peak_dps", 0))), UITheme.compact(int(tel.get("avg_dps", 0))),
+				str(int(tel.get("bosses", 0))), UITheme.time_text(float(tel.get("time", 0.0))),
+				ch_txt if ch_txt != "" else "—",
+				"EXTRACTED" if bool(tel.get("extracted", false)) else "ROASTED",
+				UITheme.GOOD if bool(tel.get("extracted", false)) else UITheme.BAD))
+		else:
+			root.add_child(_compare_row("%s · %s" % [String(e["name"]).to_upper(), GameState.crew_kit_name(e).to_upper()],
+				String(WorldDB.DESTINATIONS.get(e.get("dest", "outskirts"), {}).get("name", "?")),
+				"—", UITheme.compact(int(lo.get("peak_dps", 0))), "—", "—", "0", "—", "NO RUN YET", "IDLE", UITheme.TEXT_DIM))
 
 
-# ======================================================================= actions
-func _set_threat(t: int) -> void:
-	plan["threat"] = t
+func _compare_header() -> Control:
+	return _compare_row("FIGHTER / BUILD", "MAP", "THREAT", "SHEET", "PEAK DPS", "AVG DPS", "BOSS", "TIME", "TOP CHANNELS", "RESULT", UITheme.ACCENT)
+
+
+func _compare_row(who: String, mp: String, th: String, sh: String, pk: String, av: String, bs: String, tm: String, ch: String, res: String, col: Color) -> Control:
+	var f := _panel_frame()
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
+	f.add_child(r)
+	var cols := [
+		[who, 210, col], [mp.to_upper(), 125, UITheme.TEXT], [th, 78, col], [sh, 74, UITheme.TEXT_DIM],
+		[pk, 82, UITheme.GOOD], [av, 80, UITheme.TEXT], [bs, 48, UITheme.ACCENT], [tm, 66, UITheme.TEXT_DIM],
+		[ch, 180, UITheme.TEXT], [res, 96, col]
+	]
+	for c in cols:
+		var l := UITheme.label(String(c[0]), 13, c[2])
+		l.custom_minimum_size = Vector2(float(c[1]), 0)
+		l.clip_text = true
+		if c == cols[8]:
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(l)
+	return f
+
+
+# ======================================================================= Live updates & batch controls
+func _refresh_live() -> void:
+	for row in _live_rows:
+		var cid := int(row["id"])
+		var e := GameState.find_crew(cid)
+		if e.is_empty() or not is_instance_valid(row["st"]):
+			continue
+		var st_lbl: Label = row["st"]
+		var sub_lbl: Label = row["sub"]
+		var hp_bar: PixelBar = row["hp"]
+		var heat_bar: PixelBar = row["heat"]
+		var bars: Control = row["bars"]
+		var live := GameState.crew_live(cid)
+		if bool(live.get("running", false)):
+			bars.visible = true
+			var dname := String(WorldDB.DESTINATIONS.get(live["dest"], {}).get("name", "?")).to_upper()
+			var state_tag := ("EXTRACTING %.0fS" % float(live["extract_left"])) if bool(live["extracting"]) else (
+				("VS %s (%d%%)" % [String(live["boss_name"]).to_upper(), int(round(float(live["boss_pct"]) * 100.0))]) if bool(live["boss_live"]) else "FIGHTING")
+			st_lbl.text = "%s · THREAT %.1f · %s" % [dname, float(live["threat"]), state_tag]
+			st_lbl.add_theme_color_override("font_color", UITheme.GOOD)
+			hp_bar.set_values(float(live["hp"]) + float(live["armor"]), float(live["hp_max"]) + float(live["armor_max"]))
+			heat_bar.set_values(float(live["heat_pct"]), 1.0)
+			sub_lbl.text = "HP %d/%d (+%.1f ARM) · LIVE %s DPS (PEAK %s) · %d KILLS · %d BOSSES · %s" % [
+				int(live["hp"]), int(live["hp_max"]), float(live["armor"]),
+				UITheme.compact(int(live["live_dps"])), UITheme.compact(int(live["peak_dps"])),
+				int(live["kills"]), int(live["bosses"]), UITheme.time_text(float(live["time"]))]
+		elif GameState.crew_rest_left(e) > 0.0:
+			bars.visible = false
+			st_lbl.text = "TURNAROUND · NEXT RUN IN %.0fS%s" % [GameState.crew_rest_left(e), " (AUTO-LOOP ON)" if bool(e.get("loop", false)) else ""]
+			st_lbl.add_theme_color_override("font_color", UITheme.ACCENT)
+			sub_lbl.text = _last_tel_line(e)
+		else:
+			bars.visible = false
+			st_lbl.text = "READY AT %s%s" % [String(WorldDB.DESTINATIONS.get(e.get("dest", "outskirts"), {}).get("name", "OUTSKIRTS")).to_upper(),
+				" · AUTO-LOOP ARMED" if bool(e.get("loop", false)) else ""]
+			st_lbl.add_theme_color_override("font_color", UITheme.TEXT)
+			sub_lbl.text = _last_tel_line(e)
+
+
+func _last_tel_line(e: Dictionary) -> String:
+	var tel: Dictionary = e.get("telemetry", {})
+	if tel.is_empty():
+		return "NO RUN TELEMETRY YET — PRESS RUN ONCE OR LOOP TO TEST THIS KIT."
+	return "LAST: T%.2f %s · PEAK %s DPS · AVG %s DPS · %d BOSSES · +%d CUTS" % [
+		float(tel.get("threat_f", 0.0)),
+		"EXTRACTED" if bool(tel.get("extracted", false)) else "ROASTED",
+		UITheme.compact(int(tel.get("peak_dps", 0))),
+		UITheme.compact(int(tel.get("avg_dps", 0))),
+		int(tel.get("bosses", 0)),
+		int(tel.get("cuts", 0))]
+
+
+func _run_all_idle() -> void:
+	Sfx.play("ui_click", -8.0)
+	for e in GameState.crew:
+		var cid := int(e["id"])
+		if not GameState.crew_running(cid):
+			GameState.crew_start_run(cid)
+
+
+func _loop_all() -> void:
+	Sfx.play("ui_click", -8.0)
+	for e in GameState.crew:
+		GameState.crew_set_loop(int(e["id"]), true)
+
+
+func _recall_all() -> void:
+	Sfx.play("ui_click", -8.0)
+	for e in GameState.crew:
+		var cid := int(e["id"])
+		e["loop"] = false
+		if GameState.crew_running(cid):
+			GameState.crew_stop_run(cid, true)
+	GameState.save_game()
 	rebuild()
-
-
-func _set_minutes(m: int) -> void:
-	plan["minutes"] = m
-	rebuild()
-
-
-func _send(dest: String, threat: int, minutes: int) -> void:
-	if GameState.crew_send(sel_id, dest, threat, minutes):
-		Sfx.play("craft", -8.0, 0.1)
-		pick = {}
-
-
-func _recall() -> void:
-	if GameState.crew_recall(sel_id):
-		Sfx.play("buy", -8.0)
-
-
-func _dismiss() -> void:
-	if Time.get_ticks_msec() - _dismiss_at >= 5000:
-		_dismiss_at = Time.get_ticks_msec()
-		rebuild()
-		return
-	_dismiss_at = -100000
-	var e := GameState.find_crew(sel_id)
-	if GameState.dismiss_crew(sel_id):
-		GameState.notify.emit("%s left the crew. Its parts are in your stash." % e.get("name", "The cat"), UITheme.TEXT_DIM)
-
-
-# ======================================================================= helpers
-## The planner's destination: the one picked, else where the truck is headed (if open to the crew).
-func _dest(_e: Dictionary) -> String:
-	var d := String(plan.get("dest", ""))
-	if d == "" or not WorldDB.DESTINATIONS.has(d) or not GameState.dest_unlocked(d):
-		d = GameState.destination if GameState.dest_unlocked(GameState.destination) else "outskirts"
-		plan["dest"] = d
-	return d
-
-
-static func dur(sec: float) -> String:
-	var s := int(ceil(maxf(0.0, sec)))
-	if s >= 3600:
-		return "%dH %02dM" % [s / 3600, (s % 3600) / 60]
-	if s >= 60:
-		return "%dM" % (s / 60) if s % 60 == 0 else "%dM %02dS" % [s / 60, s % 60]
-	return "%dS" % s
-
-
-static func _len_text(m: int) -> String:
-	return "%dH" % (m / 60) if m >= 60 and m % 60 == 0 else "%dM" % m
-
-
-static func _grade(v: float, low: float, good: float) -> Color:
-	if v >= good:
-		return UITheme.GOOD
-	if v >= low:
-		return UITheme.ACCENT
-	return UITheme.BAD
-
-
-func _small_btn(t: String, cb: Callable, enabled: bool) -> Button:
-	var b := UITheme.button(t)
-	b.custom_minimum_size = Vector2(52, 36)
-	b.add_theme_font_size_override("font_size", 16)
-	b.disabled = not enabled
-	b.pressed.connect(cb)
-	return b
-
-
-func _lbl(t: String, px: int, col: Color) -> Label:
-	var l := UITheme.label(t, px, col)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.clip_text = true
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	l.add_theme_font_size_override("font_size", px)
-	return l
-
-
-## A small expected count: "12", or "0.8" under ten.
-static func _amount(v: float) -> String:
-	return ("%d" % int(round(v))) if v >= 10.0 else ("%.1f" % v).trim_suffix(".0")

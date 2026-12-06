@@ -701,7 +701,7 @@ Damage is per stack per tick; burn multiplies the 3 s a stack lasts; heat multip
 | Expansion 1 | plots 3 and 4 | ◆400 + 15 Scrap Metal |
 | Expansion 2 | plots 5 and 6 | ◆2,000 + 50 Scrap Metal + 25 Chemicals |
 | Expansion 3 | plot 7 | ◆7,000 + 140 Scrap Metal + 70 Chemicals + 70 Mutant Bits |
-- **Still level** (up to 10): +1.5 fuel regen a second each. **Tank level** (up to 10): +25% tank capacity each. Both cost ◆ (rising each level) and materials.
+- **Still level** (up to 20): +1.5 fuel regen a second each. **Tank level** (up to 20): +25% tank capacity each. Both cost ◆ (rising each level) and materials.
 - **Attachments:** each still has 4 sub-slots (2 regen, 2 tuning) that open at still levels 1 to 4. An attachment only affects that still's fuel, levels up to 5, and swapping one resets that slot to level 1.
 
 | Attachment | Sub-slot | Effect |
@@ -1096,7 +1096,7 @@ The hub between runs. Tabs: **Loadout**, **Craft**, **Refine**, **Production**, 
   - **Optimize** an affix: +10% of its range toward the top, paid in the slot's material.
   - **Mutate**: pick the mutation you want from the list, or add one at Mutated quality and up, for 9 of that mutation's mutant material and Chemicals: 10 (T1 and T2), 20 (T3), 40 (T4).
   - **Re-forge** a part into another lane of its slot that you know, keeping its tier, quality, affixes and behavior, for twice the tier's material and a quarter of the part's price.
-  - **Temper** a part, +1 to +10: each level lifts its primary stat, its lane's benefit lines and its affix rolls (+2% for the first level, a little less each level after, ×1.16 at +10). Tempering is spread over the tiers: A tier 2 part holds +4, tier 3 +6, tier 4 +8, tier 5 +10 (a keystone goes by the top tier you can build, an exotic is tier 5), at any quality. A level's Sprinkles, +1 to +10: ◆300, 400, 600, 800, 2,000, 3,000, 8,000, 12,000, 100,000, 160,000. That is ◆287,100 a part. Each level also costs 60 × n of the slot's material and 2 × 1.5^(n-1) × 10 Chemicals. A tempered part shows +n after its name. The hands temper a part before its next tier step when the temper costs less Sprinkles, and before they work its rolls.
+  - **Temper** a part, +1 to +10 (and up to +15 on Tier 5 parts with **Master Anvil**): each level lifts its primary stat, its lane's benefit lines and its affix rolls (+2% for the first level, ×1.21 at +15). Tempering is spread over the tiers: tier 2 holds +4, tier 3 +6, tier 4 +8, tier 5 +10 (plus +1 per Master Anvil level up to +15). Keystones also forge to T5 and take the + half-step. A level's Sprinkles, +1 to +15: ◆300, 400, 600, 800, 2,000, 3,000, 8,000, 12,000, 100,000, 160,000, 320,000, 640,000, 1,250,000, 2,500,000, 5,000,000 (◆9,997,100 total to +15). Each level also costs 60 × n of the slot's material and 2 × 1.5^(n-1) × 10 Chemicals.
 
 ### The yard and the shack
 
@@ -1105,20 +1105,25 @@ The hub between runs. Tabs: **Loadout**, **Craft**, **Refine**, **Production**, 
 | Workbench | Shack | Crafted parts roll higher qualities. Levels 9 to 14 climb to a 75% chance of Malevolent. | 8 (14 with the second band) | ◆250 + 5 Scrap Metal |
 | Sauce Kitchen | Shack | More brewing pots (1 + level/2), faster brews, and the taste dials reach 1 further every 2 levels (to 3). Levels 9 and 10 raise the taste ceiling past 5. | 8 (14 with the second band) | ◆250 + 6 Mutant Bits + 3 Chemicals |
 | Pantry | Shack | +20 ingredient storage per type per level (+50 a level past 8), and each of the first 5 levels halves how fast raw meat spoils. | 8 (14 with the second band) | ◆200 + 4 Mutant Bits + 2 Chemicals |
-| Storage Shed | Yard | +150 storage for each material per level (+600 a level past 8). | 8 (14 with the second band) | ◆200 + 8 Scrap Metal |
+| Storage Shed | Yard | +350 storage per material per level (+2,500 a level in levels 9-14, +15,000 a level in deep vault levels 15-24). | 8 (24 with the second band) | ◆200 + 8 Scrap Metal |
 | Salvage Yard | Yard | Sifts, renders and drips +6 of every material per hour per level (+18 a level past 10). | 10 (16 with the second band) | ◆700 + 5 Scrap Metal + 5 Mutant Bits + 5 Chemicals |
 | Catnip Plant | Yard | Cats arrive 25% faster per level. | 10 (16 with the second band) | ◆100 + 3 Mutant Bits |
 | Smoker | Garage | +40 cuts cooked per run per level. | 10 (16 with the second band) | ◆250 + 6 Scrap Metal |
 | Engine | Garage | Range: reach farther destinations. | 5 | ◆500 + 20 Scrap Metal |
 | Serving Counter | Garage | Every cut sells for 5% more per level. | 10 (16 with the second band) | ◆200 + 5 Mutant Bits |
-| Crew Training | Cats | Every crew cat holds 2 threat levels more on its expeditions per level. | 10 | ◆400 + 6 Mutant Bits + 4 Scrap Metal |
+| Master Anvil | Shack | Unlocks +1 extra Temper ceiling per level on Tier 5 parts (up to +15). | 5 | ◆150,000 + 150 Scrap Metal + 100 Chemicals |
+| Precision Calibration | Shack | Raises minimum rolled affix floor by +5% per level (up to 40% of range) and adds +1% per Optimize step. | 8 | ◆8,000 + 25 Chemicals + 20 Scrap Metal |
+| Reinforced Plating | Garage | +1.0 Armor pool and +0.10/s Armor regen per level on the truck roof. | 10 (16 with the second band) | ◆4,000 + 25 Scrap Metal |
+| Mutant Heart Conditioning | Garage | +1 maximum Pig HP per level (from 10 up to 18 hearts). | 8 | ◆12,000 + 40 Mutant Bits + 20 Chemicals |
+| Turbo Extraction Winch | Garage | Extraction truck arrives 3.5% faster per level (up to 35% faster). | 10 | ◆5,000 + 30 Scrap Metal + 15 Chemicals |
+| Crew Training | Cats | Boosts crew run hauls by +5%, speeds between-run turnaround by 6%, and lowers crew Shoggoth meat tax per level (combat stats stay 1:1 with yours). | 10 (16 with the second band) | ◆1,200 + 10 Mutant Bits + 8 Scrap Metal |
 | Bigger Counter | Cats | +5 cats can wait in line per level. | 6 (12 with the second band) | ◆150 + 3 Scrap Metal |
 | High-Five Machine | Cats | A spring-loaded paw high-fives the cat on the counter by itself (offline too): at half the rate cats arrive, three quarters at level 2, as fast as they come at level 3. Its high fives pay the plain amount; yours pay half again as much. Coats you pick are set aside on a shelf for you. | 3 | ◆3,000 + 40 Scrap Metal + 20 Mutant Bits |
 
 Prices in ◆ rise with each level; materials rise a step each level.
 
-- **The second band**. The Kitchen, Pantry, Storage Shed, the Salvage Yard, the Catnip Plant, the Smoker, the Serving Counter and the Bigger Counter go 6 levels past their base max at steep prices: level max+k costs the base max level's ◆ × 2 × 1.25^(k-1), plus 60 × k of each of the building's materials. Each level does what the building's levels always did (the Shed adds 600 storage a level there, the Pantry 50, the Salvage Yard 18 of each material an hour; the Kitchen's levels 9 and 10 raise the taste ceiling). The Overseer buys them too.
-- **Storage**. Each material holds 150, +150 per Storage Shed level, and each ingredient 20, +20 per Pantry level. Runs, crew trips, scrapping, cats and vats all stop at these: what doesn't fit is **sold** for 0.25 Sprinkles a unit of material and 1 an ingredient (the result screen says STORAGE FULL). What you already hold past a cap is kept.
+- **The second band**. The Kitchen, Pantry, Storage Shed, the Salvage Yard, the Catnip Plant, the Smoker, the Serving Counter and the Bigger Counter go 6 levels past their base max at steep prices: level max+k costs the base max level's ◆ × 2 × 1.25^(k-1), plus 60 × k of each of the building's materials. Each level does what the building's levels always did (the Shed adds 2500 storage a level there, the Pantry 50, the Salvage Yard 18 of each material an hour; the Kitchen's levels 9 and 10 raise the taste ceiling). The Overseer buys them too.
+- **Storage & Salvage Broker**. Each material holds 400, +350 per Storage Shed level (+2500 in levels 9–14, +15000 in deep vault levels 15–24), and each ingredient 20, +20 per Pantry level. At the **Salvage Broker** (Stills > Storage Shed and Craft > Materials), excess Energy Sprinkles buy Scrap Metal, Mutant Bits or Chemicals directly at ◆25 per unit up to your Shed cap. What overflows storage is sold for 0.25 Sprinkles per material and 1 per ingredient.
 
 ### While you're away
 Brewing, the vats, spoilage, fatigue, cats, the smoker, sales and crew trips all run on real time and catch up when you come back.
@@ -1129,7 +1134,7 @@ Brewing, the vats, spoilage, fatigue, cats, the smoker, sales and crew trips all
 - Stray cats line up at the counter, one every 20 s (25% faster per Catnip Plant level). Up to 10 wait in line, +5 per Bigger Counter level.
 - **Coming next**. The counter shows the next 3 coats on their way, rolled ahead, so a Blue or a Cinder cat coming up is something to wait for (RARE!). Switching lures re-rolls them.
 - **High five** the cat at the front for what it brings, or **hire** it for your crew.
-- **High-Five Machine** (◆3,000 + 40 Scrap Metal + 20 Mutant Bits for the first level, three levels, at the counter): high-fives the cat at the front by itself, offline too: at half the rate cats arrive, three quarters at level 2, as fast as they come at level 3. Its high fives pay the plain amount; yours pay 50% more. Coats you pick are **set aside on its shelf** (up to 3), where a click sends one to the front of the line to high-five or hire; it stops only when the shelf is full. There is no off switch.
+- **High-Five Machine** (◆3,000 + 40 Scrap Metal + 20 Mutant Bits for the first level, three levels, on the CATS tab): high-fives the cat at the front by itself, offline too: at half the rate cats arrive, three quarters at level 2, as fast as they come at level 3. Its high fives pay the plain amount; yours pay 50% more. You can **pause or resume** the machine at any time on the CATS or 8-BALL tabs, and coats you pick are **set aside on its shelf** (up to 3), stopping when the shelf is full.
 - **What a high five pays**. Every coat has a small table and pays one line of it. A common cat pays about 3% of what a run brings: Sprinkles against what your runs' meat sells for, materials against what your runs bank (a moving average of your runs, at its highest so far, so it keeps pace with you and never drops). Ingredients, favor and exotic material grow with your best threat. Material over the Shed's cap is sold, as everywhere.
   - **Persian cat** (23%): sprinkles / meat boost / drudge knuckle.
   - **Tabby cat** (14%): scrap metal / platehide scute / sprinkles.
@@ -1175,21 +1180,18 @@ Brewing, the vats, spoilage, fatigue, cats, the smoker, sales and crew trips all
 - **Cinder lure** (◆250): Cinder cats show up 3x as often.
 
 ### The crew
-- Hire up to **3 cats** off the counter: ◆300, ◆2,000, ◆8,000 for the first, second and third. Its coat is its knack (table above).
-- **Cats wear no parts**. A cat's strength on its trips is three things: the **Crew Training** building at the cat counter (every cat holds threat 4 + 3 a level, to 34 at level 10; the Overseer's cat counter group buys it), its coat's knack, and a **trait** it rolls when hired, shown on its card and the Crew tab:
-  - **Brave**: Holds 3 threat levels more.
-  - **Glutton**: Brings home 50% more meat, holds 1 level less.
+- Hire up to **6 cats** off the counter: ◆1,500, ◆6,000, ◆22,000, ◆85,000, ◆320,000, ◆1,200,000. Its coat is its knack (table above).
+- **Live Off-Screen Shoggoth Runs & Shared Gear**. Each Crew cat runs the full headless Shoggoth combat simulation off-screen with **100%% identical combat stats to the player**, using any parts, fuels and armors in your stash simultaneously with you and the other cats (zero item locking!). **Crew Training**, coat knacks, and cat traits boost non-combat perks (haul share, faster between-run turnaround, lower Shoggoth meat tax) so cat combat telemetry remains a true 1:1 build test:
+  - **Brave**: +15% haul across all run drops.
+  - **Glutton**: Brings home 50% more raw meat.
   - **Scrounger**: Brings 50% more place and mutant materials.
-  - **Sprinter**: Short trips (15 and 60 minutes) get half again as many kills.
-  - **Nightcat**: Long trips (4 and 8 hours) get a third more kills.
-  - **Plated**: Holds 3 levels more on the Armor maps.
-  - **Shielded**: Holds 3 levels more on the Shield maps.
-  - **Wader**: Holds 3 levels more on the Health maps.
-  Builds are yours alone: an order is never for a cat, and parts an older save's cats wore are back in the stash.
-- **Expeditions:** send a cat to an open destination at a threat up to your best, for 15 minutes, 1 hour, 4 hours, 8 hours. It fights on its own (also with the game closed) and brings home meat, Scrap, Bits, Chemicals, ingredients and elite Chemicals as a run would, and **named materials by the hour**: each hour out 1 of the place's material and 3 mutant materials of the kinds that live there, twice that from threat 30. No trophies and no Black Ichor: a cat fights no boss (a hired Cinder cat is the exception for trophies). Longer trips bring more meat, but less a minute.
-- The planner shows the threat the cat should hold there, the **odds** of a clean trip (3% to 97%) and the expected haul. A trip that goes wrong brings home 20% to 60% of the haul, and the cat rests for a while (25% of the trip, at least 10 minutes).
-- **RECALL** brings a cat home early with a quarter of the haul.
-- The **chef cat** is a separate hire, in Production > Kitchen > CHEF (see Meat, sauce and selling).
+  - **Sprinter**: Halves rest time between off-screen runs.
+  - **Nightcat**: Halves the Shoggoth's meat tax on its runs.
+  - **Plated**: +35% haul on Armor destinations.
+  - **Shielded**: +35% haul on Shield destinations.
+  - **Wader**: +35% haul on Health destinations.
+- **Build Compare & Telemetry**: On the CREW tab (`Roster & Live Runs`, `Cat Kit & Rules`, `Build Compare`), compare up to 6 builds side-by-side on max threat held, peak & sustained combat DPS, boss kills, and damage channel shares while banking real run drops and raw meat. Looping runs pause on save load just like the 8-Ball, and offline hours settle from each cat's measured Shoggoth telemetry.
+- The **chef cat** is a separate hire on the **KITCHEN** tab (`CHEF CAT`), including optional **Gourmet Spice Glaze** (spending surplus spices + Sprinkles above reserve for ×1.20 batch sale value).
 
 ### The Overseer
 - A big floating eye over the Production yard (or THE OVERSEER at the top of the folded list). Click it to wake it (no fee) and it **buys Production upgrades for you**: from its groups in the order you set on 8-BALL > YARD, the cheapest thing first within a group, at most one every 4 s, never touching the share of your Energy Sprinkles the hands keep back (8-BALL tab).

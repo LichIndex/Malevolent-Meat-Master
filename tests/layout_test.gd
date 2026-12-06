@@ -48,6 +48,8 @@ func _ready() -> void:
 	await _main_menu()
 	await _run_screens()
 	Settings.save_slot = keep_slot
+	if GameState.crew_sim != null:
+		GameState.crew_sim.clear_all()
 	print("layout audit: %d screens, %d passed, %d failed" % [screens, passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
 
@@ -109,12 +111,25 @@ func _late_game() -> void:
 		G.stash.append(G.make_item(x, 4, []))
 	for i in 3:
 		G.save_loadout("A LONG LOADOUT NAME FOR THE LIST %d" % (i + 1))
-	# the crew: three cats, one out on a trip
-	G.cat_queue = ["eldritch", "hoarder", "radiant"]
-	for i in 3:
+	# the crew: all six cats hired, one live in an off-screen Shoggoth run, one with recorded telemetry & history
+	G.cat_queue = WorldDB.CATS.keys().slice(0, 6)
+	for i in 6:
 		G.hire_cat()
-	G.crew_fill(int(G.crew[0]["id"]))
-	G.crew_send(int(G.crew[0]["id"]), "outskirts", 1, 15)
+	for e in G.crew:
+		G.crew_fill(int(e["id"]))
+	G.crew_start_run(int(G.crew[0]["id"]), 4242)
+	G.crew_sim.step_all(6.0)
+	var sample_tel := {
+		"dest": "junk_bazaar", "threat": 34, "threat_f": 34.4, "start_threat": 24, "time": 210.0,
+		"kills": 182, "elites": 38, "bosses": 2, "extracted": true, "reason": "Extracted (hurt at 10 HP)",
+		"sheet_dps": 4200.0, "peak_dps": 6850.0, "avg_dps": 3910.0, "total_dmg": 821100.0,
+		"top_channels": [["burn:gun", 0.62], ["reaction:flashover", 0.24], ["exotic", 0.14]],
+		"top_boss_channels": [["burn:gun", 0.70], ["reaction:flashover", 0.30]],
+		"cuts": 96, "mats": {"scrap": 420, "bits": 310}, "named": {"tro_junk_bazaar": 2},
+		"kit_name": "Grease Bomber", "kit_power": 1850.0, "truck_mode": "hurt",
+	}
+	G.crew[1]["telemetry"] = sample_tel
+	G.crew[1]["history"] = [sample_tel, sample_tel.duplicate(true)]
 	# the counter's line full of every coat; the 8-Ball with orders; a custom build
 	G.cat_queue = []
 	while G.cat_queue.size() < G.cat_queue_cap():
@@ -451,7 +466,7 @@ func _hub_screens() -> void:
 	await _audit("Refine", hub)
 	hub.refine_tab.pick(int(GameState.stash[GameState.stash.size() - 20]["uid"]))
 	await _audit("Refine, a part", hub)
-	# PRODUCTION: every spot, the map open and shut, every kitchen tab
+	# STILLS (PRODUCTION): every spot, map open and shut
 	hub.show_tab(hub.TAB_PRODUCTION)
 	var pt: ProductionTab = hub.production_tab
 	for open in [true, false]:
@@ -461,16 +476,17 @@ func _hub_screens() -> void:
 			sels.append({"kind": "plot", "i": i})
 		for id in ["shed", "yard", "catnip"]:
 			sels.append({"kind": "dev", "id": id})
-		for k in ["garage", "workbench", "pantry", "overseer", "farm"]:      # (v0.9.10: the Mystery Meat Farm)
+		for k in ["garage", "workbench", "pantry", "overseer", "farm"]:
 			sels.append({"kind": k})
 		for s in sels:
 			pt._select(s)
-			await _audit("Production (%s), %s" % ["map" if open else "list", _sel_text(s)], hub)
-		for sub in KitchenPanel.SUBS:
-			pt.kitchen.sub = sub
-			pt._select({"kind": "kitchen"})
-			await _audit("Production (%s), kitchen %s" % ["map" if open else "list", sub], hub)
+			await _audit("Stills (%s), %s" % ["map" if open else "list", _sel_text(s)], hub)
 	pt.set_map_open(true, false)
+	# KITCHEN: dedicated full-width tab, every section
+	hub.show_tab(hub.TAB_KITCHEN)
+	for sub in KitchenPanel.SUBS:
+		hub.kitchen_tab.show_sub(sub)
+		await _audit("Kitchen, " + sub, hub)
 	# MAP: every destination, and the Gauntlet
 	hub.show_tab(hub.TAB_MAP)
 	for d in WorldDB.DEST_ORDER:
@@ -478,11 +494,22 @@ func _hub_screens() -> void:
 		await _audit("Map, " + String(d), hub)
 	hub.map_tab._select("gauntlet")
 	await _audit("Map, the Gauntlet", hub)
-	# CREW: every cat (one is away)
+	# CATS: dedicated full-width tab
+	hub.show_tab(hub.TAB_CATS)
+	await _audit("Cats", hub)
+	# CREW: all 3 subviews (Roster, Kit, Compare)
 	hub.show_tab(hub.TAB_CREW)
-	for e in GameState.crew:
+	await _audit("Crew, roster", hub)
+	hub.crew_tab.show_view("kit")
+	for e in GameState.crew.slice(0, 2):
 		hub.crew_tab.select(int(e["id"]))
-		await _audit("Crew, %s" % e["name"], hub)
+		await _audit("Crew, kit %s" % e["name"], hub)
+	hub.crew_tab.pick_slot = "line"
+	hub.crew_tab.rebuild()
+	await _audit("Crew, kit slot picker", hub)
+	hub.crew_tab.pick_slot = ""
+	hub.crew_tab.show_view("compare")
+	await _audit("Crew, compare", hub)
 	# SHOWROOM: the shelf, an ad, every style, a custom build with a list open
 	hub.show_tab(hub.TAB_SHOWROOM)
 	await _audit("Showroom", hub)
@@ -531,6 +558,8 @@ func _hub_screens() -> void:
 	hub._refresh()
 	await _audit("A notice on FIGHT", hub)
 	G.clear_eb_notice()
+	if G.crew_sim != null:
+		G.crew_sim.clear_all()
 
 
 func _sel_text(s: Dictionary) -> String:

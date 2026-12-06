@@ -5,6 +5,9 @@ extends Control
 ## v0.9.8: the LOOT and GUN [TAB] buttons are gone: the loot filter is on the Loadout tab, and Tab or C
 ## still opens the flamethrower sheet.
 
+const _KitchenTab := preload("res://scripts/ui/kitchen_tab.gd")
+const _CatsTab := preload("res://scripts/ui/cats_tab.gd")
+
 var _res_labels := {}
 var _go: Button
 const GO_WIDTH := 260.0
@@ -18,29 +21,32 @@ var _tabs: TabContainer
 var _toasts: VBoxContainer
 var loadout_tab: LoadoutTab
 var production_tab: ProductionTab
+var kitchen_tab: Control             # v0.12.0: Sauce Kitchen on its own full-width tab
 var map_tab: MapTab
+var cats_tab: Control                # v0.12.0: Cat Counter & High-Five Machine on its own full-width tab
 var crew_tab: CrewTab
 var craft_tab: CraftTab              # v0.7.7
 var refine_tab: RefineTab            # v0.7.7
 var showroom_tab: ShowroomTab        # v0.7.9
 var auto_tab: AutomationTab          # v0.8.4
-## v0.7.7: six tabs; the buttons after them are narrower (GUIDE, LOOT, the flamethrower sheet, MENU).
-## v0.7.9: seven (SHOWROOM), with the tab font a size smaller and the buttons narrower again.
 const TAB_LOADOUT := 0
 const TAB_CRAFT := 1
 const TAB_REFINE := 2
-const TAB_PRODUCTION := 3
-const TAB_MAP := 4
-const TAB_CREW := 5
-const TAB_SHOWROOM := 6
-const TAB_AUTOMATION := 7            # v0.8.4: every automation setting
-const TAB_FONT := 14                  # v0.8.4: eight tabs
-const GUIDE_X := 598.0                # v0.8.4: eight tabs (8-BALL)
-const EMPORIUM_X := 590.0             # v0.9.36: the eight tabs end at 581
-const SOLD_GUIDE_X := 792.0           # v0.9.36: GUIDE and MENU once the EMPORIUM is on the row
-const SOLD_MENU_X := 915.0
-const MENU_X := 818.0                 # v0.9.8: GUIDE and MENU share the row's end (no LOOT, no GUN)
-var cat_panel: CatPanel
+const TAB_PRODUCTION := 3            # STILLS & YARD
+const TAB_KITCHEN := 4
+const TAB_MAP := 5
+const TAB_CATS := 6
+const TAB_CREW := 7
+const TAB_SHOWROOM := 8
+const TAB_AUTOMATION := 9
+const TAB_FONT := 14
+const HUB_RIGHT := 1272.0            # v0.12.0: full 1280px width now that CatPanel moved into CATS tab (+240px!)
+const WIDE_BASE_TAB := Vector2(1240, 601)
+const EMPORIUM_X := 820.0
+const GUIDE_X := 832.0
+const SOLD_GUIDE_X := 982.0
+const MENU_X := 1068.0
+const SOLD_MENU_X := 1132.0
 var _hold_btn: Button
 var eb_hold := false                 # v0.9.38: the countdown is held (HOLD 8-BALL)
 var _eb_t := 8.0                     # v0.7.7: the Magic 8-Ball's countdown
@@ -90,15 +96,14 @@ func _ready() -> void:
 		res.add_child(l)
 		_res_labels[id] = l
 	_go = UITheme.button("ENTER THE WASTES", "icon_flame")
-	_go.position = Vector2(1032.0 - GO_WIDTH, 2)   # v0.6.2: 772 / 260 (was 782 / 250); the shorter cash label makes room
-	_go.size = Vector2(GO_WIDTH, GO_HEIGHT)        # v0.9.89: 34 high (was 44): the line of what the run is for sits under it
+	_go.position = Vector2(HUB_RIGHT - GO_WIDTH, 2)
+	_go.size = Vector2(GO_WIDTH, GO_HEIGHT)
 	_go.clip_text = true
 	_go.pressed.connect(_go_pressed)
 	add_child(_go)
-	# v0.9.89 (Next Steps Survey B1): where the 8-Ball flies next and what for, one line under the button
 	_go_line = UITheme.label("", GO_LINE_FONT, UITheme.TEXT_DIM)
 	_go_line.name = "FightLine"
-	_go_line.position = Vector2(1032.0 - GO_LINE_WIDTH, GO_LINE_Y)
+	_go_line.position = Vector2(HUB_RIGHT - GO_LINE_WIDTH, GO_LINE_Y)
 	_go_line.size = Vector2(GO_LINE_WIDTH, GO_LINE_H)
 	_go_line.clip_contents = true
 	_go_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -106,10 +111,9 @@ func _ready() -> void:
 	_go_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_go_line.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_go_line)
-	# v0.9.38: HOLD stops the 8-Ball's countdown (and FIGHT is then your own run) until you resume
 	_hold_btn = UITheme.button("HOLD 8-BALL")
 	_hold_btn.name = "HoldButton"
-	_hold_btn.position = Vector2(624, 2)
+	_hold_btn.position = Vector2(HUB_RIGHT - GO_WIDTH - 150.0, 2)
 	_hold_btn.size = Vector2(142, GO_HEIGHT)
 	_hold_btn.clip_text = true
 	_hold_btn.add_theme_font_size_override("font_size", 14)
@@ -123,7 +127,7 @@ func _ready() -> void:
 
 	_tabs = TabContainer.new()
 	_tabs.position = Vector2(8, 56)
-	_tabs.size = Vector2(1024, 656)
+	_tabs.size = Vector2(1264, 656)
 	_tabs.add_theme_font_size_override("font_size", TAB_FONT)
 	add_child(_tabs)
 	resized.connect(_fit)
@@ -141,10 +145,18 @@ func _ready() -> void:
 	production_tab = ProductionTab.new()
 	production_tab.name = "PRODUCTION"
 	_tabs.add_child(production_tab)
+	_tabs.set_tab_title(TAB_PRODUCTION, "STILLS")
+	kitchen_tab = _KitchenTab.new()
+	kitchen_tab.name = "KITCHEN"
+	kitchen_tab.hub = self
+	_tabs.add_child(kitchen_tab)
 	map_tab = MapTab.new()
 	map_tab.name = "MAP"
 	map_tab.hub = self
 	_tabs.add_child(map_tab)
+	cats_tab = _CatsTab.new()
+	cats_tab.name = "CATS"
+	_tabs.add_child(cats_tab)
 	crew_tab = CrewTab.new()
 	crew_tab.name = "CREW"
 	_tabs.add_child(crew_tab)
@@ -156,13 +168,8 @@ func _ready() -> void:
 	auto_tab.name = "AUTOMATION"
 	auto_tab.hub = self
 	_tabs.add_child(auto_tab)
-	_tabs.set_tab_title(_tabs.get_tab_count() - 1, "8-BALL")       # v0.9.51: the 8-BALL tab is the 8-BALL tab (instructions, orders, loot filters)
+	_tabs.set_tab_title(_tabs.get_tab_count() - 1, "8-BALL")
 	production_tab.hub = self
-
-	cat_panel = CatPanel.new()
-	cat_panel.position = Vector2(1040, 8)
-	cat_panel.size = Vector2(232, 704)
-	add_child(cat_panel)
 
 	# GUIDE and MENU sit at the right end of the tab row (v0.9.8: LOOT and GUN [TAB] are gone)
 	# v0.7.4: the guide (the wiki); F1 does the same
@@ -189,7 +196,7 @@ func _ready() -> void:
 	menu_btn.name = "MenuButton"
 	menu_btn.tooltip_text = "Settings, balance, the flamethrower sheet (also Tab or C), main menu, quit (Esc)"
 	menu_btn.position = Vector2(MENU_X, 57)
-	menu_btn.size = Vector2(1032 - MENU_X, 36)
+	menu_btn.size = Vector2(HUB_RIGHT - MENU_X, 36)
 	menu_btn.add_theme_font_size_override("font_size", 15)
 	menu_btn.clip_text = true
 	menu_btn.pressed.connect(open_menu)
@@ -197,11 +204,9 @@ func _ready() -> void:
 
 	_toasts = VBoxContainer.new()
 	_toasts.name = "Toasts"
-	# v0.9.8: messages wrap at the box's width (left of the cat counter), and the box grows upward
-	# from the bottom edge when they're long, so none runs off the screen
 	_toasts.position = Vector2(20, 520)
-	_toasts.size = Vector2(1000, 180)
-	_toasts.custom_minimum_size = Vector2(1000, 180)
+	_toasts.size = Vector2(1232, 180)
+	_toasts.custom_minimum_size = Vector2(1232, 180)
 	_toasts.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -243,27 +248,24 @@ func _fit() -> void:
 	var s := Settings.screen_size()
 	_dx = maxf(0.0, s.x - 1280.0)
 	_dy = maxf(0.0, s.y - 720.0)
-	if _tabs == null or cat_panel == null or guide_btn == null:
+	if _tabs == null or guide_btn == null:
 		return
-	_go.position = Vector2(1032.0 - GO_WIDTH + _dx, 2)
-	_go_line.position = Vector2(1032.0 - GO_LINE_WIDTH + _dx, GO_LINE_Y)
+	_go.position = Vector2(HUB_RIGHT - GO_WIDTH + _dx, 2)
+	_go_line.position = Vector2(HUB_RIGHT - GO_LINE_WIDTH + _dx, GO_LINE_Y)
 	_go_line.size = Vector2(GO_LINE_WIDTH, GO_LINE_H)
-	_hold_btn.position = Vector2(624 + _dx, 2)
-	_tabs.size = Vector2(1024 + _dx, 656 + _dy)
-	cat_panel.position = Vector2(1040 + _dx, 8)
-	cat_panel.size = Vector2(232, 704 + _dy)
-	cat_panel.fit()
+	_hold_btn.position = Vector2(HUB_RIGHT - GO_WIDTH - 150.0 + _dx, 2)
+	_tabs.size = Vector2(1264 + _dx, 656 + _dy)
 	_emporium_btn.position = Vector2(EMPORIUM_X + _dx, 57)
-	if not is_equal_approx(_toasts.custom_minimum_size.x, 1000 + _dx) or not is_equal_approx(_toast_dy, _dy):
-		_toast_dy = _dy                              # (it grows upward from its bottom edge; left alone when nothing changed)
-		_toasts.custom_minimum_size = Vector2(1000 + _dx, 180)
+	if not is_equal_approx(_toasts.custom_minimum_size.x, 1232 + _dx) or not is_equal_approx(_toast_dy, _dy):
+		_toast_dy = _dy
+		_toasts.custom_minimum_size = Vector2(1232 + _dx, 180)
 		_toasts.position = Vector2(20, 520 + _dy)
-		_toasts.size = Vector2(1000 + _dx, 180)
+		_toasts.size = Vector2(1232 + _dx, 180)
 	_lay_row_end()
 	for i in _tabs.get_tab_count():
 		var tab := _tabs.get_tab_control(i)
 		if tab != null:
-			Fit.apply(tab, Fit.BASE_TAB, Fit.BASE_TAB + Vector2(_dx, _dy))
+			Fit.apply(tab, Fit.BASE_TAB, WIDE_BASE_TAB + Vector2(_dx, _dy))
 	_refresh_tabs()
 
 
@@ -285,17 +287,27 @@ var menu_btn: Button
 ## takes the first third and the two move right, so nothing lies over the tabs.
 func _lay_row_end() -> void:
 	var sold := _emporium_btn != null and _emporium_btn.visible
-	var gx := (SOLD_GUIDE_X if sold else GUIDE_X) + _dx
-	var mx := (SOLD_MENU_X if sold else MENU_X) + _dx
+	var bar_right := 0.0
+	if _tabs != null:
+		var tb := _tabs.get_tab_bar()
+		for i in _tabs.get_tab_count():
+			if not _tabs.is_tab_hidden(i):
+				bar_right = maxf(bar_right, _tabs.position.x + tb.get_tab_rect(i).end.x)
+	var min_x := bar_right + 12.0
+	var ex := maxf(EMPORIUM_X + _dx, min_x)
+	if _emporium_btn != null:
+		_emporium_btn.position = Vector2(ex, 57)
+	var gx := maxf((SOLD_GUIDE_X if sold else GUIDE_X) + _dx, (ex + _emporium_btn.size.x + 6.0) if sold else min_x)
+	var mx := maxf((SOLD_MENU_X if sold else MENU_X) + _dx, gx + 120.0)
 	guide_btn.position = Vector2(gx, 57)
-	guide_btn.size = Vector2(mx - 6 - gx, 36)
+	guide_btn.size = Vector2(maxf(80.0, mx - 6 - gx), 36)
 	menu_btn.position = Vector2(mx, 57)
-	menu_btn.size = Vector2(1032 + _dx - mx, 36)
+	menu_btn.size = Vector2(maxf(90.0, HUB_RIGHT + _dx - mx), 36)
 
 
 ## Where the row's end starts (the hint beside the tabs stops short of it).
 func row_end_x() -> float:
-	return (EMPORIUM_X if (_emporium_btn != null and _emporium_btn.visible) else GUIDE_X) + _dx
+	return (_emporium_btn.position.x if (_emporium_btn != null and _emporium_btn.visible) else guide_btn.position.x)
 
 
 func _refresh_tabs() -> void:
@@ -504,13 +516,21 @@ func _crew_news() -> void:
 		var rep: Dictionary = e["report"]
 		var where := String(WorldDB.DESTINATIONS.get(rep.get("dest", ""), {}).get("name", "the wastes"))
 		if bool(rep.get("ok", true)):
-			toast("%s is back from %s: %s" % [e["name"], where, GameState.crew_report_brief(rep)], UITheme.GOOD)
+			toast("%s finished %s (T%d): %s" % [e["name"], where, int(rep.get("threat", 0)), GameState.crew_report_brief(rep)], UITheme.GOOD)
 		else:
-			toast("%s limped home early: %s. Resting." % [e["name"], GameState.crew_report_brief(rep)], UITheme.BAD)
-	var n := GameState.crew_unseen()
-	var title := "CREW" if n == 0 else "CREW (%d)" % n
+			toast("%s roasted at %s (T%d): %s" % [e["name"], where, int(rep.get("threat", 0)), GameState.crew_report_brief(rep)], UITheme.BAD)
+	var live_n: int = int(GameState.crew_sim.active_count()) if GameState.crew_sim != null else 0
+	var unseen: int = GameState.crew_unseen()
+	var badge: int = live_n if live_n > 0 else unseen
+	var title := "CREW" if badge == 0 else "CREW (%d)" % badge
 	if _tabs.get_tab_title(TAB_CREW) != title:
 		_tabs.set_tab_title(TAB_CREW, title)
+		_lay_row_end()
+	var cat_alert := GameState.gold_left() > 0.0 or GameState.five_kept() != "" or (not GameState.cat_queue.is_empty() and String(WorldDB.CATS[GameState.cat_queue[0]]["pays"][0][0]) == "choice")
+	var cat_title := "CATS (!)" if cat_alert else "CATS"
+	if _tabs.get_tab_title(TAB_CATS) != cat_title:
+		_tabs.set_tab_title(TAB_CATS, cat_title)
+		_lay_row_end()
 
 
 func toast(text: String, color: Color = UITheme.TEXT) -> void:
@@ -643,7 +663,7 @@ func open_guide() -> void:
 
 
 func guide_page() -> String:
-	var pages := ["parts", "smokehouse", "smokehouse", "smokehouse", "places", "cats", "showroom", "automation"]
+	var pages := ["parts", "smokehouse", "smokehouse", "fuels", "smokehouse", "places", "cats", "cats", "showroom", "automation"]
 	var i := _tabs.current_tab
 	return pages[i] if i >= 0 and i < pages.size() else ""
 

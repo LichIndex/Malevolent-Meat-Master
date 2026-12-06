@@ -209,6 +209,7 @@ func _load_lanes() -> void:
 		var part := tiers.baseline(k.slot, 4)
 		part["name"] = k.display_name.strip_edges() if k.display_name.strip_edges() != "" else id.capitalize()
 		part["keystone"] = id
+		part["scales"] = true
 		part["desc"] = k.rule
 		part["cost"] = 0
 		if k.slot == "line":

@@ -492,6 +492,8 @@ func apply_style(fuel: String) -> void:
 
 func set_aim(rad: float) -> void:
 	arm_pivot.rotation = rad
+	if RunController.sim:
+		return
 	_pose_arms()
 	_update_hose()
 
@@ -528,6 +530,8 @@ func set_bob(offset_y: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if RunController.sim:
+		return
 	_update_hose()
 	if arm_back != null and arm_pivot != null:
 		arm_back.transform = arm_pivot.transform

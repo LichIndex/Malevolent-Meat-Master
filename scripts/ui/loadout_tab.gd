@@ -19,7 +19,7 @@ var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 var _filter_i := 0
 var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked
-var _show_ids := ["all", "unequipped", "equipped", "locked", "unlocked", "exotic", "keystone"]     # (v0.9.89: FAILS LOOT FILTER, NO ORDER WANTS and MATCHES THE SEARCH went with the loot filter)
+var _show_ids := ["all", "unequipped", "equipped", "duplicates", "locked", "unlocked", "exotic", "keystone"]
 var _show_i := 0
 var _tier: OptionButton
 # v0.9.78: in order (single tiers, then & BELOW, then & UP), with T4 & BELOW. The list had grown at the end:
@@ -144,8 +144,8 @@ func _ready() -> void:
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override("separation", 3)
 	mid.add_child(mh)
-	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES"], 1.4)
-	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). UNLOCKED: not locked by you or an order. Clean the stash with SCRAP SHOWN."
+	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "DUPLICATES (KEEP BEST)", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES"], 1.4)
+	_show.tooltip_text = "Which parts the list shows. DUPLICATES (KEEP BEST): every duplicate item excluding your single highest-tier / best copy of each item. Clean the stash with SCRAP SHOWN."
 	_show.item_selected.connect(func(i):
 		_show_i = i
 		_disarm()
@@ -478,7 +478,7 @@ func _build_more() -> Array:
 	out.append(["AN ORDER WANTS IT", [PartTests.cond("order")]])
 	out.append(["BEATS WHAT I WEAR ON ITS LANE", [PartTests.cond("wornlane")]])
 	out.append(["MY KIT IS STRONGER WITH IT", [PartTests.cond("power")]])
-	out.append(["A SPARE: I OWN 2 AS GOOD", [PartTests.cond("dup", 2)]])
+	out.append(["DUPLICATES (KEEP BEST)", [PartTests.cond("dup_worse")]])
 	return out
 
 
@@ -555,6 +555,9 @@ func _item_matches_filter(it: Dictionary) -> bool:
 				return false
 		"equipped":
 			if not GameState.is_equipped(uid):
+				return false
+		"duplicates":
+			if not PartTests.is_duplicate_worse(it):
 				return false
 		"locked":
 			if not GameState.is_locked(it):
@@ -869,6 +872,11 @@ func _armor_details() -> void:
 			_details.action("WEAR " + label, {}, _armor.bind(id))
 		else:
 			_details.action("BUY " + label, {"cash": int(a["cost"])}, _armor.bind(id))
+	_details.sep()
+	_details.header("Truck & Armor Bay", UITheme.ACCENT, "icon_wagon", "applies to You & all Crew cats")
+	_details.upgrade_row("plating")
+	_details.upgrade_row("vitality")
+	_details.upgrade_row("winch")
 
 
 # ======================================================================= loadouts

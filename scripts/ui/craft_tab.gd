@@ -5,8 +5,8 @@ extends Control
 ## for PARTS the slot and tier, for EXOTICS (v0.7.8) the fuel and slot. Right: the page laid out
 ## in two columns of cards. The actions and texts are WorkbenchPanel's (exotics: GameState's).
 
-const PAGES := ["PARTS", "SETS", "KEYSTONES", "EXOTICS", "MATERIALS", "BENCH"]       # v0.9.89: KEYSTONES and MATERIALS
-const PAGE_NAMES := {"PARTS": "PARTS", "SETS": "SET BLUEPRINTS", "KEYSTONES": "KEYSTONES", "EXOTICS": "EXOTICS", "MATERIALS": "MATERIALS", "BENCH": "BENCH"}
+const PAGES := ["PARTS", "SETS", "KEYSTONES", "EXOTICS", "ARMOR", "MATERIALS", "BENCH"]
+const PAGE_NAMES := {"PARTS": "PARTS", "SETS": "SET BLUEPRINTS", "KEYSTONES": "KEYSTONES", "EXOTICS": "EXOTICS", "ARMOR": "TRUCK & ARMOR", "MATERIALS": "MATERIALS", "BENCH": "BENCH"}
 const CARD_W := 356.0
 
 var wb := WorkbenchPanel.new()
@@ -84,6 +84,8 @@ func _rebuild() -> void:
 			_exotics()
 		"KEYSTONES":
 			_keystones()
+		"ARMOR":
+			_armor_page()
 		"MATERIALS":
 			_materials()
 		"BENCH":
@@ -437,9 +439,68 @@ func _build_key(kid: String) -> void:
 # ----------------------------------------------------------------------- v0.9.89: materials (Next Steps Survey B5)
 ## Every material a recipe asks for: how many the truck holds, where it drops, and which builds on the 8-Ball's
 ## list ask for it (MY BUILD first).
+func _armor_page() -> void:
+	var G := GameState
+	_note("TRUCK ROOF ARMOR & BAY UPGRADES. EVERY ARMOR AND BAY UPGRADE APPLIES 1:1 TO YOUR OWN RUNS AND ALL %d OFF-SCREEN CREW CAT RUNS." % Balance.CREW_MAX, UITheme.ACCENT)
+	var g := _grid()
+	var ak := _card(g)
+	ak.header("Roof Armor Suits", UITheme.SHIELD, "icon_armor", "worn: %s" % ItemDB.ARMORS[G.armor_id]["name"])
+	for id in ItemDB.ARMORS:
+		var a: Dictionary = ItemDB.ARMORS[id]
+		var owned := G.owned_armors.has(id)
+		var label := "%s (%d HP @ %.2f/S)" % [String(a["name"]).to_upper(), int(a["pool"]), float(a["regen"])]
+		if id == G.armor_id:
+			ak.note("WORN: " + label, UITheme.GOOD)
+		elif owned:
+			ak.action("WEAR " + label, {}, func(): G.buy_or_select_armor(id))
+		else:
+			ak.action("BUY " + label, {"cash": int(a["cost"])}, func():
+				if G.buy_or_select_armor(id):
+					Sfx.play("buy", -4.0))
+	var bk := _card(g)
+	bk.header("Truck & Armor Bay", UITheme.ACCENT, "icon_wagon", "permanent roof & winch upgrades")
+	bk.upgrade_row("plating")
+	bk.upgrade_row("vitality")
+	bk.upgrade_row("winch")
+
+
 func _materials() -> void:
 	var G := GameState
 	var demand := G.material_demand()
+	var bframe := PanelContainer.new()
+	bframe.name = "BrokerBar"
+	var bsb := StyleBoxFlat.new()
+	bsb.bg_color = Color(0.078, 0.106, 0.125, 0.86)
+	bsb.border_color = UITheme.CASH
+	bsb.set_border_width_all(1)
+	bsb.content_margin_left = 8
+	bsb.content_margin_right = 8
+	bsb.content_margin_top = 6
+	bsb.content_margin_bottom = 6
+	bframe.add_theme_stylebox_override("panel", bsb)
+	_body.add_child(bframe)
+	var bkit := PanelKit.new()
+	bframe.add_child(bkit)
+	bkit.header("Salvage Broker", UITheme.CASH, "icon_sprinkles", "%s per unit · Shed cap %s" % [UITheme.money(Balance.BROKER_PRICE), UITheme.grouped(G.mat_cap())])
+	var brow := GridContainer.new()
+	brow.columns = 3
+	brow.add_theme_constant_override("h_separation", 6)
+	brow.add_theme_constant_override("v_separation", 4)
+	bkit.add_child(brow)
+	for q in [200, 1000]:
+		for m in WorldDB.MAT_ORDER:
+			var mname := String(WorldDB.MATERIALS[m]["name"]).to_upper()
+			var bb := UITheme.button("+%d %s (%s)" % [q, mname.split(" ")[0], UITheme.money(G.broker_price(q))])
+			bb.name = "BuyBroker_%s_%d" % [m, q]
+			bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			bb.custom_minimum_size = Vector2(0, 32)
+			bb.clip_text = true
+			bb.add_theme_font_size_override("font_size", 13)
+			bb.disabled = not G.can_buy_broker(m, q)
+			bb.pressed.connect(func():
+				if G.buy_broker_mat(m, q) > 0:
+					Sfx.play("buy", -6.0))
+			brow.add_child(bb)
 	var deep := []
 	for row in RecipeDB.DEPTH:
 		deep.append("X%d FROM THREAT %d" % [int(row[1]), int(row[0])])

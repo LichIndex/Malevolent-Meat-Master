@@ -6,8 +6,8 @@ extends Control
 ## The actions are WorkbenchPanel's; the filters are this tab's own and are kept while you
 ## switch tabs.
 
-const SHOW := ["ALL PARTS", "EQUIPPED", "UNEQUIPPED", "LOCKED", "IN A LOADOUT", "HAS A BEHAVIOR", "CAN UPGRADE"]     # (v0.9.29: ON THE CREW is gone)
-const SHOW_IDS := ["all", "equipped", "unequipped", "locked", "loadout", "behavior", "upgradable"]
+const SHOW := ["ALL PARTS", "EQUIPPED", "UNEQUIPPED", "DUPLICATES (KEEP BEST)", "LOCKED", "IN A LOADOUT", "HAS A BEHAVIOR", "CAN UPGRADE"]
+const SHOW_IDS := ["all", "equipped", "unequipped", "duplicates", "locked", "loadout", "behavior", "upgradable"]
 const SLOT_IDS := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 const TIER_SETS := LoadoutTab.TIER_SETS       # v0.9.78: the Loadout tab's list (this one stopped at T4, with T3 & T4)
 const TIER_NAMES := LoadoutTab.TIER_NAMES
@@ -237,6 +237,9 @@ func matches(it: Dictionary) -> bool:
 		"unequipped":
 			if GameState.is_equipped(uid):
 				return false
+		"duplicates":
+			if not PartTests.is_duplicate_worse(it):
+				return false
 		"locked":
 			if not GameState.is_locked(it):
 				return false
@@ -333,6 +336,10 @@ func _refresh_details() -> void:
 		wb.refine_reforge(_part, it)
 		_affixes.header("Affixes", UITheme.ACCENT, "icon_shards", "%d on this part" % (it.get("affixes", []) as Array).size())
 		wb.refine_affixes(_affixes, it)
+		_affixes.sep()
+		_affixes.header("Anvil & Calibration", UITheme.ACCENT, "icon_bench", "unlock +15 temper & higher roll floors")
+		_affixes.upgrade_row("anvil")
+		_affixes.upgrade_row("calibration")
 	_restore.call_deferred(keep_a, keep_b)
 
 

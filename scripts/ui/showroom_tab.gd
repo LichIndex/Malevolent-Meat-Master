@@ -610,57 +610,39 @@ func _custom(ad: Dictionary) -> void:
 		return "%s (%s)" % [e.get("name", x), ItemDB.SLOT_NAMES.get(e.get("slot", ""), "")]), exos.find(cur_x),
 		func(i): _set_field(id, "exotic", exos[i]), "", exos.map(_exo_desc))
 	# (v0.9.15: no HOME MAP pick: a custom build's home is its set's map, or where you fight when it has no set)
-	# a lane for every slot
+	# active lanes only (skip slots occupied by the chosen keystone or exotic)
+	var kslot := BuildAds.key_slot(ad)
+	var xslot := GameState.build_xslot(ad)
+	var only_slot := String(ad.get("only", ""))
 	for slot in ItemDB.SLOTS:
+		if only_slot != "" and slot != only_slot:
+			continue
+		if only_slot == "" and (slot == kslot or slot == xslot):
+			continue
 		var lanes: Array = ItemDB.lanes_for_slot(slot)
 		var cur: String = String(ad["lanes"][slot])
-		var key_here: bool = slot == BuildAds.key_slot(ad)
 		var nm: String = String(ItemDB.SLOT_NAMES.get(slot, slot))
-		_pick(g, nm + (" *" if key_here else ""), "CustomLane_" + slot, lanes.map(func(l): return BuildAds.lane_name(l)), lanes.find(cur),
-			func(i): _set_field(id, "lane:" + slot, lanes[i]),
-			"The keystone takes this slot; the lane is for a part if you swap it out." if key_here else "", lanes.map(_lane_desc))
-	# affixes and fuels
+		_pick(g, nm, "CustomLane_" + slot, lanes.map(func(l): return BuildAds.lane_name(l)), lanes.find(cur),
+			func(i): _set_field(id, "lane:" + slot, lanes[i]), "", lanes.map(_lane_desc))
+	# target affixes (slot-agnostic; THE HANDS raise & reroll toward these)
 	var affs := [""] + ItemDB.AFFIXES.keys()
 	for i in GameState.CUSTOM_MAX_AFFIXES:
 		var cur: String = String(ad["aff"][i]) if i < ad["aff"].size() else ""
 		_pick(g, "AFFIX %d" % (i + 1), "CustomAff%d" % i, affs.map(func(a): return "NONE" if a == "" else String(ItemDB.AFFIXES[a]["label"])), affs.find(cur),
-			func(j): _set_field(id, "aff:%d" % i, affs[j]), "", affs.map(_aff_desc))
-	# v0.9.47: what the order asks of a part
-	for a in ad["aff"]:
-		var is_must: bool = (ad.get("must", []) as Array).has(a)
-		_pick(g, String(ItemDB.AFFIXES[a]["label"]).to_upper().left(11), "CustomMust_" + String(a), ["NICE TO HAVE", "A MUST"], 1 if is_must else 0,
-			func(j): _set_field(id, "must:" + String(a), "true" if j == 1 else "false"),
-			"A MUST: a slot only counts as filled by a part that has this affix. NICE TO HAVE: it only breaks ties.", [])
-	var rolls := [0, 50, 75]
-	_pick(g, "MUST ROLL", "CustomRoll", ["ANY ROLL", "TOP HALF", "TOP QUARTER"], maxi(0, rolls.find(int(ad.get("roll", 0)))),
-		func(j): _set_field(id, "roll", rolls[j]), "How well a MUST affix has to have rolled, within its range.", [])
-	var qfl := [0, 2, 3, 4]
-	_pick(g, "QUALITY", "CustomQmin", ["ANY", "TUNED", "MUTATED", "MALEVOLENT"], maxi(0, qfl.find(int(ad.get("qmin", 0)))),
-		func(j): _set_field(id, "qmin", qfl[j]), "The lowest quality a part may be to fill a slot. Tuned has 1 affix, Mutated 2, Malevolent 3.", [])
-	_pick(g, "+ PARTS", "CustomPlus", ["NOT ASKED", "ASKED FOR"], 1 if bool(ad.get("plus", false)) else 0,
-		func(j): _set_field(id, "plus", "true" if j == 1 else "false"), "Asked for: only a + part (the half-step) fills a slot.", [])
-	var tl := range(0, Balance.TEMPER_MAX + 1)
-	_pick(g, "TEMPER TO", "CustomTemper", tl.map(func(t): return "NOT ASKED" if t == 0 else "+%d" % t), clampi(int(ad.get("temper", 0)), 0, Balance.TEMPER_MAX),
-		func(j): _set_field(id, "temper", tl[j]), "The 8-Ball tempers this build's parts up to this level (the least tempered first), while it can pay without going under the reserve.", [])
-	if String(ad.get("only", "")) == "":
-		var saffs := [""] + ItemDB.AFFIXES.keys()
-		for slot in ItemDB.SLOTS:
-			var own: Array = (ad.get("slot_aff", {}) as Dictionary).get(slot, [])
-			var own_txt := "THE BUILD'S MUSTS" if own.is_empty() else "MUST: " + ", ".join(PackedStringArray(own.map(func(a): return String(ItemDB.AFFIXES[a]["label"]).to_upper()))) + " (PICK TO CLEAR)"
-			_pick(g, String(ItemDB.SLOT_NAMES.get(slot, slot)).to_upper().get_slice(" ", 0).left(7) + " MUST",
-				"CustomSaff_" + slot, saffs.map(func(a): return own_txt if a == "" else (("TAKE OFF " if own.has(a) else "ADD ") + String(ItemDB.AFFIXES[a]["label"]).to_upper())), 0,
-				func(j): _set_field(id, "saff:" + slot, saffs[j]),
-				"This slot's own MUST affixes, in place of the build's (up to 3).", [])
-	# v0.9.2: mutations to seek
-	var mutl := [""] + ItemDB.BEHAVIORS.keys()
-	for i in GameState.CUSTOM_MAX_MUTATIONS:
-		var cur: String = String(ad.get("mut", [])[i]) if i < (ad.get("mut", []) as Array).size() else ""
-		_pick(g, "BEHAVIOR %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
-			func(j): _set_field(id, "mut:%d" % i, mutl[j]),
-			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > BEHAVIOR rolls or changes one on any part for Chemicals, and CRAFT FOR THE ORDER does that for you.",
-			mutl.map(func(m): return "" if m == "" else String(ItemDB.BEHAVIORS[m].get("desc", ""))))
-	for i in GameState.CUSTOM_MAX_FUELS:
-		var fuels: Array = FuelDB.FUELS.keys() if i == 0 else [""] + FuelDB.FUELS.keys()     # (the first can't be none)
+			func(j): _set_field(id, "aff:%d" % i, affs[j]),
+			"Target affix for the build (anywhere on the kit). With MAX OUT BUILD and HANDS on, the 8-Ball rerolls and optimizes parts toward these.", affs.map(_aff_desc))
+	# slot-agnostic behaviors (up to 6, hidden on single-slot orders)
+	if only_slot == "":
+		var mutl := [""] + ItemDB.BEHAVIORS.keys()
+		for i in mini(6, GameState.CUSTOM_MAX_MUTATIONS):
+			var cur: String = String(ad.get("mut", [])[i]) if i < (ad.get("mut", []) as Array).size() else ""
+			_pick(g, "BEHAVIOR %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
+				func(j): _set_field(id, "mut:%d" % i, mutl[j]),
+				"A part behavior to seek on any part of the build (one of each is all a kit uses; slot order doesn't matter).",
+				mutl.map(func(m): return "" if m == "" else String(ItemDB.BEHAVIORS[m].get("desc", ""))))
+	var max_fuels := clampi(GameState.build_tanks(ad), 1, GameState.CUSTOM_MAX_FUELS)
+	for i in max_fuels:
+		var fuels: Array = FuelDB.FUELS.keys() if i == 0 else [""] + FuelDB.FUELS.keys()
 		var cur: String = String(ad["fuels"][i]) if i < ad["fuels"].size() else ""
 		_pick(g, "FUEL %d" % (i + 1) + (" (SIGNATURE)" if i == 0 else ""), "CustomFuel%d" % i,
 			fuels.map(func(f): return "NONE" if f == "" else String(FuelDB.FUELS[f]["name"])), fuels.find(cur),

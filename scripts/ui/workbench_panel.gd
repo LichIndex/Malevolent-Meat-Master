@@ -621,8 +621,10 @@ func _bench(kit: PanelKit) -> void:
 
 ## v0.7.7: the bench page in two halves (upgrades and odds; the lane blueprints you know).
 func bench_upgrades(kit: PanelKit) -> void:
-	kit.header("Workbench upgrades", UITheme.ACCENT, "icon_bench", "better benches roll better parts")
+	kit.header("Workbench & Anvil Upgrades", UITheme.ACCENT, "icon_bench", "better benches, +15 tempering & calibrated rolls")
 	kit.upgrade_row("workbench")
+	kit.upgrade_row("anvil")
+	kit.upgrade_row("calibration")
 	kit.sep()
 	kit.note("QUALITY ODDS AT THIS LEVEL:", UITheme.ACCENT)
 	var lvl := float(GameState.upgrades["workbench"])

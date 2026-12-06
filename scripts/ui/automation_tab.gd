@@ -20,8 +20,8 @@ var section := "runs"
 var log_who := ""                # v0.9.38: the LOG's filter ("", EIGHTBALL, OVERSEER, CHEF)
 ## v0.9.51: this is the 8-BALL tab. Three pages: INSTRUCTIONS (the lists and the hands, as before),
 ## ORDERS (the builds on order and the building done for them). (v0.9.89: the LOOT FILTERS page went with the filter.)
-const PAGES := [["instructions", "INSTRUCTIONS"], ["orders", "ORDERS"]]
-const PAGE_Y := 32.0
+const PAGES := [["instructions", "INSTRUCTIONS & ORDERS"]]
+const PAGE_Y := 0.0
 var page := "instructions"
 var _pages: HBoxContainer
 var _left_sc: ScrollContainer
@@ -36,14 +36,8 @@ var _form := {"kind": "rep", "fac": "", "level": 1, "amount": 100, "dest": "", "
 func _ready() -> void:
 	_pages = HBoxContainer.new()
 	_pages.name = "Pages"
-	_pages.size = Vector2(RIGHT_X + COL_W, 28)
-	_pages.add_theme_constant_override("separation", 4)
+	_pages.visible = false
 	add_child(_pages)
-	for pg in PAGES:
-		var pb := _btn(String(pg[1]), "Page_" + String(pg[0]), show_page.bind(String(pg[0])), 0, page == pg[0], true)
-		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pb.custom_minimum_size = Vector2(0, 28)
-		_pages.add_child(pb)
 	_left_sc = ScrollContainer.new()
 	_left_sc.position = Vector2(0, PAGE_Y)
 	_left_sc.size = Vector2(COL_W, H - PAGE_Y)
@@ -98,10 +92,8 @@ func show_section(s: String) -> void:
 
 
 ## Show a page of the tab (instructions, orders).
-func show_page(p: String) -> void:
-	if p == "filters":                           # v0.9.89: the LOOT FILTERS page is gone; an old link to it opens ORDERS
-		p = "orders"
-	page = p if PAGES.any(func(x): return x[0] == p) else "instructions"
+func show_page(_p: String) -> void:
+	page = "instructions"
 	_left_sc.scroll_vertical = 0
 	_right_sc.scroll_vertical = 0
 	_rebuild()
@@ -115,20 +107,9 @@ func _rebuild() -> void:
 	var old_r := _right
 	_left = _new_side("Goals")
 	_right = _new_side("Hands")
-	for b in _pages.get_children():
-		(b as Button).set_pressed_no_signal(b.name == "Page_" + page)
-	if page == "filters":                     # (an old link to the page that went)
-		page = "orders"
 	GameState.memo_begin(true)                # v0.8.6: each goal is planned once per rebuild
-	match page if not GameState.eightball.is_empty() else "instructions":
-		"orders":
-			_orders_side()
-			_hands_row(_right)
-			_right.sep()
-			_workshop(_right)
-		_:
-			_goals_side()
-			_hands_side()
+	_goals_side()
+	_hands_side()
 	GameState.memo_end()
 	_left = PanelKit.swap(old_l, _left)
 	_right = PanelKit.swap(old_r, _right)
@@ -390,16 +371,15 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 		al.tooltip_text = "After deaths in a row its runs start and start the truck this much lower, until the kit's power is up %d%%." % int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))
 		al.mouse_filter = Control.MOUSE_FILTER_PASS
 		row2.add_child(al)
-	var bb := _btn("BUDGET: " + G.goal_budget_text(g).to_upper(), "GoalBudget", func(): G.cycle_goal_budget(i, which), 0)
-	bb.tooltip_text = "How long it works this goal: until it's done, a number of runs (trips for the crew), minutes of runs, or (a build) until every part it wears is at your top tier. Press to go round them."
-	row2.add_child(bb)
+	if G.goal_kind(g) != "gear":
+		var bb := _btn("BUDGET: " + G.goal_budget_text(g).to_upper(), "GoalBudget", func(): G.cycle_goal_budget(i, which), 0)
+		bb.tooltip_text = "How long it works this goal: until it's done, a number of runs, or minutes of runs."
+		row2.add_child(bb)
 	if G.goal_kind(g) == "gear":
-		# (v0.9.17's FOR: label went in v0.9.29: cats wear no parts, so every build is yours)
 		if which == "eb" and int(g.get("for", 0)) == 0:        # v0.9.38: the one build the 8-Ball dresses you for
 			var worn := G.is_wear_order(g)
 			var hold := {}                               # (the button, for its own handler)
 			var wb := _btn("MINE: ON" if worn else "MINE", "GoalWear", func():
-				# v0.9.84: marking a build that would change the kit shows what would change and asks first
 				var b: Button = hold["b"]
 				var would: Array = [] if G.is_wear_order(g) else G.my_build_would_change(String(g["ad"]))
 				if not would.is_empty() and not b.has_meta("armed"):
@@ -412,14 +392,18 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 				G.set_wear("" if G.is_wear_order(g) else String(g["ad"]))
 				Sfx.play("ui_click", -8.0), 0, worn, true)
 			hold["b"] = wb
-			wb.tooltip_text = "MY BUILD: the one build that is yours. The 8-Ball's runs go for it, the hands raise and dress you by it (as far as HANDS allows, below and on the Loadout tab), and EQUIP BEST puts it on. The other builds on the list are a wish list: their pieces are kept when they drop."
+			wb.tooltip_text = "MY BUILD: the one build that is yours. The 8-Ball's runs go for it, the hands raise and dress you by it, and EQUIP BEST puts it on."
 			row2.add_child(wb)
+		var keep := bool(g.get("keep", false))
+		var kb := _btn("MAX OUT BUILD" if keep else "STOP WHEN BUILT", "GoalKeep", func(): G.set_order_keep(String(g["ad"]), not bool(g.get("keep", false))), 0, keep, true)
+		kb.tooltip_text = "STOP WHEN BUILT: done once all pieces, fuels and behaviors are built at top tier. MAX OUT BUILD: the hands also raise +, Malevolent quality, target affixes, rolls and max Temper—then yield to other goals once 100% maxed."
+		row2.add_child(kb)
 		var see := _btn("AD", "GoalAd", func():
 			if hub:
 				hub.showroom_ad(String(g["ad"])), 40)
 		see.tooltip_text = "See the ad in the Showroom."
 		row2.add_child(see)
-		var gad := BuildAds.get_ad(String(g["ad"]))            # v0.9.7: CRAFT WHAT I CAN, from the list too
+		var gad := BuildAds.get_ad(String(g["ad"]))
 		var gfor := int(g.get("for", 0))
 		var n_craft := G.craft_for_ad_steps(gad, gfor)
 		var cr := _btn("CRAFT (%d)" % n_craft if n_craft > 0 else "CRAFT", "GoalCraft", func():
@@ -428,27 +412,13 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 			G.notify.emit(("Crafted for the %s: %s" % [gad["product"], ", ".join(PackedStringArray(made))]) if not made.is_empty() else "Nothing you can craft for the %s right now" % gad["product"],
 				UITheme.GOOD if not made.is_empty() else UITheme.TEXT_DIM), 0)
 		cr.disabled = n_craft == 0
-		cr.tooltip_text = "CRAFT WHAT I CAN: everything this build still lacks that you can make and afford now (set pieces, lane parts, re-forges, the exotic upgrade, behaviors). Spends freely, no reserve."
+		cr.tooltip_text = "CRAFT WHAT I CAN: everything this build still lacks that you can make and afford now."
 		row2.add_child(cr)
-		# v0.9.47: STOP WHEN MET or KEEP IMPROVING, and the order's budget
-		var keep := bool(g.get("keep", false))
-		var kb := _btn("KEEPS IMPROVING" if keep else "STOPS WHEN MET", "GoalKeep", func(): G.set_order_keep(String(g["ad"]), not bool(g.get("keep", false))), 0, keep, true)
-		kb.tooltip_text = "STOPS WHEN MET: the order leaves the list when you own its whole kit with everything it asks for. KEEPS IMPROVING: it stays on the list and the hands keep raising its parts."
-		var row3 := HBoxContainer.new()
-		row3.name = "GoalOrderRow"
-		row3.add_theme_constant_override("separation", 4)
-		row2.get_parent().add_child(row3)
-		kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		kb.clip_text = true
-		row3.add_child(kb)
-		var caps: Array = G.ORDER_BUDGETS
-		var cap := int(g.get("cash_cap", 0))
-		var cb := _btn(("LIMIT %s, SPENT %s" % [UITheme.money(cap), UITheme.money(int(g.get("cash_spent", 0)))]) if cap > 0 else ("NO LIMIT, SPENT %s" % UITheme.money(int(g.get("cash_spent", 0)))), "GoalCash", func():
-			G.set_order_cash_cap(String(g["ad"]), caps[(caps.find(int(g.get("cash_cap", 0))) + 1) % caps.size()]), 0)
-		cb.tooltip_text = "The most Sprinkles the 8-Ball's crafting may spend on this order. When it is used up it only farms."
-		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cb.clip_text = true
-		row3.add_child(cb)
+		var lacks: Array = G.ad_match_missing(gad) if not gad.is_empty() else []
+		var ml := UITheme.label(("STILL LACKS: " + ", ".join(PackedStringArray(lacks.map(func(x): return str(x)))).to_upper()) if not lacks.is_empty() else "WHOLE KIT BUILT.", 14, UITheme.TEXT_DIM if not lacks.is_empty() else UITheme.GOOD)
+		ml.name = "OrderLacks_%d" % i
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(ml)
 	if which == "eb":
 		_goal_settings(box, i, g)
 	elif G.crew.size() > 0:                      # v0.9.51: the crew's one list; a goal is any cat's or pinned to one
@@ -792,12 +762,12 @@ func _hands_row(kit: PanelKit) -> void:
 		if G.chef.is_empty():
 			G.hire_chef()
 			Sfx.play("buy", -6.0)
-		elif hub:                                   # v0.9.38: hired, the button opens its panel (it did nothing)
-			hub.show_tab(hub.TAB_PRODUCTION)
-			hub.production_tab.select({"kind": "kitchen"})
+		elif hub:
+			hub.show_tab(hub.TAB_KITCHEN)
+			hub.kitchen_tab.show_sub("CHEF")
 	var ch := _btn("CHEF: %s" % ("WORKING" if not G.chef.is_empty() else "HIRE"), "Hand_chef", ch_cb, 0, not G.chef.is_empty(), true)
-	ch.tooltip_text = ("Chef %s runs the kitchen for %d%% of meat sales. Click: its mode and parking, in Kitchen > CHEF." % [String(G.chef.get("name", "")), int(round(G.chef_cut() * 100.0))]) if not G.chef.is_empty() \
-		else "A chef cat brews, sauces and (in CONTRACTS FIRST) delivers contracts, for %d%% of meat sales. No fee up front. Click to hire one." % int(round(G.chef_cut() * 100.0))
+	ch.tooltip_text = ("Chef %s runs the kitchen for %d%% of meat sales. Click: its mode, parking & Gourmet Glaze in Kitchen > CHEF." % [String(G.chef.get("name", "")), int(round(G.chef_cut() * 100.0))]) if not G.chef.is_empty() \
+		else "A chef cat brews, sauces and delivers contracts, for %d%% of meat sales. No fee up front. Click to hire one." % int(round(G.chef_cut() * 100.0))
 	row.add_child(ch)
 	# the Overseer
 	var ov_hired := not G.overseer.is_empty()
@@ -810,11 +780,16 @@ func _hands_row(kit: PanelKit) -> void:
 	var ov := _btn("OVERSEER: %s" % ("ON" if G.overseer_on() else ("OFF" if ov_hired else "HIRE")), "Hand_overseer", ov_cb, 0, G.overseer_on(), true)
 	ov.tooltip_text = "The Overseer buys Production upgrades, cheapest first, within what the hands keep (its groups are under YARD). Free. Click: hire it, or switch it on and off."
 	row.add_child(ov)
-	# the High-Five Machine
+	# the High-Five Machine (v0.12.0: pausable!)
 	var built := int(G.upgrades.get("five_machine", 0)) >= 1
-	var fm := _btn("HIGH-FIVE MACHINE: %s" % ("ON" if built else "NOT BUILT"), "Hand_five", func(): pass, 0, built, true)
-	fm.disabled = true
-	fm.tooltip_text = "The High-Five Machine high-fives the cat on the counter by itself, once built (Production > CATS). v0.9.29: it has no off switch; the coats it stops at, set at the counter, are its one setting."
+	var fm_cb := func():
+		if built:
+			G.set_five_machine(not G.five_on)
+			Sfx.play("ui_click", -8.0)
+		elif hub:
+			hub.show_tab(hub.TAB_CATS)
+	var fm := _btn("HIGH-FIVE: %s" % (("ON" if G.five_on else "PAUSED") if built else "BUILD ON CATS"), "Hand_five", fm_cb, 0, built and G.five_on, true)
+	fm.tooltip_text = "Click to pause or resume the High-Five Machine (or open CATS tab to build it and choose saved coats)."
 	row.add_child(fm)
 	# the crew
 	var hc := G.crew_hire_cost()
@@ -1109,8 +1084,8 @@ func _kitchen(kit: PanelKit) -> void:
 		_small(kit, "NO CHEF YET. HIRE ONE WITH THE CHEF BUTTON ABOVE (THE HANDS), OR IN THE KITCHEN: IT BREWS AND SAUCES FOR YOU FOR %d%% OF MEAT SALES." % int(round(G.chef_cut() * 100.0)), UITheme.TEXT_DIM)
 		var gk := kit.action("GO TO THE KITCHEN", {}, func():
 			if hub:
-				hub.show_tab(hub.TAB_PRODUCTION)
-				hub.production_tab.select({"kind": "kitchen"}), true, "icon_cat")
+				hub.show_tab(hub.TAB_KITCHEN)
+				hub.kitchen_tab.show_sub("CHEF"), true, "icon_cat")
 		gk.name = "GoKitchen"
 	else:
 		var fac := G.target_faction()
@@ -1125,11 +1100,13 @@ func _kitchen(kit: PanelKit) -> void:
 		_small(kit, ("STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".") if not miss.is_empty() else "READY TO COOK.", UITheme.TEXT_DIM if not miss.is_empty() else UITheme.GOOD)
 	var gf := kit.action("PICK IT IN THE KITCHEN (FEASTS)", {}, func():
 		if hub:
-			hub.show_tab(hub.TAB_PRODUCTION)
-			hub.production_tab.select({"kind": "kitchen"})
-			hub.production_tab.kitchen.sub = "FEASTS"
-			hub.production_tab.select({"kind": "kitchen"}), true)
+			hub.show_tab(hub.TAB_KITCHEN)
+			hub.kitchen_tab.show_sub("FEASTS"), true)
 	gf.name = "GoFeasts"
+	kit.sep()
+	var brk_on := G.eb_broker_on()
+	_switch(kit, "BrokerAutoRow", "SALVAGE BROKER AUTO-FILL: %s" % ("ON" if brk_on else "OFF"), brk_on, func(): G.set_eb_broker(not G.eb_broker_on()))
+	_small(kit, "WHEN ON, THE HANDS AUTOMATICALLY BUY MISSING SCRAP, BITS OR CHEMICALS AT %s/UNIT WHENEVER SPRINKLES SIT ABOVE RESERVE + ◆25,000." % UITheme.money(Balance.BROKER_PRICE), UITheme.TEXT_DIM)
 	kit.sep()
 	_small(kit, "THE COUNTER: CATS COME TO THE TRUCK AND THE STOCK SELLS BY ITSELF. HIGH FIVES ARE YOURS, OR THE HIGH-FIVE MACHINE'S (BUILT AT THE CAT COUNTER): %s." % ("ON" if GameState.five_machine_running() else ("OFF" if int(GameState.upgrades.get("five_machine", 0)) >= 1 else "NOT BUILT")), UITheme.TEXT_DIM)
 

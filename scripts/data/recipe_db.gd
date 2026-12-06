@@ -65,6 +65,8 @@ static var SET_STEP := {1: [0, 1, 0], 2: [0, 2, 0], 3: [0, 3, 9], 4: [1, 9, 18],
 static var EXOTIC := [5, 20]
 ## A keystone: [trophies of its theme (any mix), that theme's place materials (any mix), its slot's mutant material, Black Ichor].
 const KEYSTONE := [5, 15, 45, 1]
+## Raising a crafted T4 keystone to T5: [theme trophies, theme place materials, slot mutant material].
+const KEYSTONE_T5_STEP := [3, 9, 27]
 const KEY_THEME := {
 	"can_opener": "armor", "fever_grip": "armor", "dead_mans_grip": "armor", "cryo_tap": "armor",
 	"double_distill": "balanced", "gatling_drum": "balanced", "short_fuse": "balanced", "trophy_rack": "balanced",
@@ -287,6 +289,16 @@ static func keystone_cost(key_id: String, slot: String) -> Dictionary:
 	var out := {"tro@" + th: _amount(int(KEYSTONE[0])), "plc@" + th: _amount(int(KEYSTONE[1])), RARE: maxi(1, int(KEYSTONE[3]))}
 	if SLOT_MUTANT.has(slot):
 		out[mutant_id(String(SLOT_MUTANT[slot]))] = _amount(int(KEYSTONE[2]))
+	return out
+
+
+static func keystone_step(key_id: String, slot: String, tier: int) -> Dictionary:
+	if tier < 5:
+		return {}
+	var th := String(KEY_THEME.get(key_id, "balanced"))
+	var out := {"tro@" + th: _amount(int(KEYSTONE_T5_STEP[0])), "plc@" + th: _amount(int(KEYSTONE_T5_STEP[1]))}
+	if SLOT_MUTANT.has(slot):
+		out[mutant_id(String(SLOT_MUTANT[slot]))] = _amount(int(KEYSTONE_T5_STEP[2]))
 	return out
 
 

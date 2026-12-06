@@ -18,7 +18,7 @@ var sub := "BREW"
 var recipe := "basic_rub"
 var ings := ["", "", ""]
 var dials := [0, 0, 0]
-var host: ProductionTab
+var host
 var _chef_confirm := false
 
 
@@ -244,8 +244,19 @@ func _chef(kit: PanelKit) -> void:
 	var pb := kit.action("PARKS THE TRUCK: %s" % ("ON" if pk else "OFF"), {}, _toggle_parks, true, "icon_wagon")
 	pb.name = "ChefParks"
 	kit.note("ON: A REPUTATION OR FAVOR GOAL'S FACTION FIRST (SALES EARN REPUTATION), OTHERWISE WHOEVER PAYS THE MOST FOR WHAT'S COOKED AND COMING. IT MOVES FOR 10%% MORE, AT MOST ONCE A MINUTE. MOVES SO FAR: %d." % int(c.get("moves", 0)), UITheme.TEXT if pk else UITheme.TEXT_DIM)
+	var gz := G.chef_glaze_on()
+	var gb := kit.action("GOURMET SPICE GLAZE: %s (%s / POT)" % ["ON" if gz else "OFF", UITheme.money(G.chef_glaze_fee())], {}, _toggle_glaze, true, "icon_sauce")
+	gb.name = "ChefGlaze"
+	kit.note("WHEN TWO COMMON SPICES SIT ABOVE 50%% OF PANTRY CAP AND SPRINKLES ARE ABOVE RESERVE + ◆5,000, THE CHEF INFUSES 2 SURPLUS SPICES + GLAZE FEE INTO NEW POTS FOR x%.2f SALE VALUE. GLAZED SO FAR: %d POTS (%s)." % [
+		Balance.CHEF_GLAZE_MULT, int(c.get("glazed", 0)), UITheme.money(int(c.get("glaze_spent", 0)))], UITheme.GOOD if gz else UITheme.TEXT_DIM)
 	var lg := kit.action("REALLY LET %s GO?" % String(c["name"]).to_upper() if _chef_confirm else "LET THE CHEF GO", {}, _let_go, true)
 	lg.name = "LetChefGo"
+
+
+func _toggle_glaze() -> void:
+	GameState.set_chef_glaze(not GameState.chef_glaze_on())
+	Sfx.play("ui_click", -8.0)
+	host._rebuild()
 
 
 func _toggle_parks() -> void:
@@ -372,12 +383,15 @@ func _unload() -> void:
 
 # ----------------------------------------------------------------------- upgrades
 func _upgrades(kit: PanelKit) -> void:
-	kit.header("Kitchen upgrades", UITheme.ACCENT, "icon_kitchen", "")
-	# v0.9.27: the taste buildings and Flavor Overdrive are the kitchen's levels
+	kit.header("Kitchen & Pantry Upgrades", UITheme.ACCENT, "icon_kitchen", "")
 	kit.note("THE DIALS REACH %d EITHER WAY (1 MORE EVERY 2 KITCHEN LEVELS, TO %d). TASTES CAP AT %d (KITCHEN LEVELS 9 AND 10 RAISE IT, TO %d)." % [
 		GameState.dial_range(0), Balance.KITCHEN_DIAL_MAX, GameState.taste_cap(), Balance.TASTE_CAP + Balance.KITCHEN_CAP_LEVELS], UITheme.TEXT_DIM)
 	kit.upgrade_row("kitchen")
+	kit.upgrade_row("pantry")
 	kit.sep()
+	kit.header("Smoker & Serving Counter", UITheme.ACCENT, "icon_smoker", "")
+	kit.upgrade_row("smoker")
+	kit.upgrade_row("counter")
 
 
 # ----------------------------------------------------------------------- v0.8.2: contracts

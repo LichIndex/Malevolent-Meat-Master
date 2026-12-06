@@ -93,7 +93,7 @@ Each lane exists at T1-T5 (T5 crafted only) (part id `<slot>_<lane>_t<tier>`). â
 
 ## Keystones
 
-Rare T4 parts that break one rule. They drop from salvage at their minimum threat and up (more in Infested runs), and are never crafted.
+Rare T4 parts that break one rule (and can be forged to T5 / T5+ on the Refine bench). They drop from salvage at their minimum threat and up (more in Infested runs), and are never crafted from scratch.
 
 | Keystone | Slot | Rule | Cost | Lines | Mechanics | Drops from | ID |
 |---|---|---|---|---|---|---|---|
