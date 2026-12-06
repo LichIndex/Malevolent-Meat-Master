@@ -272,11 +272,12 @@ func _roster_card(e: Dictionary) -> Control:
 	v.add_child(btns)
 
 	var running := GameState.crew_running(cid)
-	var run_b := UITheme.button("RECALL & BANK" if running else "RUN ONCE", "icon_flame")
+	var run_b := UITheme.button("RECALL" if running else "RUN ONCE", "icon_flame")
 	run_b.name = "RunBtn_%d" % cid
 	run_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	run_b.custom_minimum_size = Vector2(0, 34)
-	run_b.add_theme_font_size_override("font_size", 14)
+	run_b.add_theme_font_size_override("font_size", 13)
+	run_b.clip_text = true
 	run_b.pressed.connect(func():
 		Sfx.play("ui_click", -8.0)
 		if GameState.crew_running(cid):
@@ -292,7 +293,8 @@ func _roster_card(e: Dictionary) -> Control:
 	loop_b.set_pressed_no_signal(looping)
 	loop_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	loop_b.custom_minimum_size = Vector2(0, 34)
-	loop_b.add_theme_font_size_override("font_size", 14)
+	loop_b.add_theme_font_size_override("font_size", 13)
+	loop_b.clip_text = true
 	if looping:
 		loop_b.add_theme_color_override("font_color", UITheme.GOOD)
 	loop_b.pressed.connect(func():
@@ -300,11 +302,29 @@ func _roster_card(e: Dictionary) -> Control:
 		GameState.crew_set_loop(cid, not bool(e.get("loop", false))))
 	btns.add_child(loop_b)
 
-	var kit_b := UITheme.button("KIT & TELEMETRY")
+	var eb_cat := GameState.crew_eightball_on(cid)
+	var eb_b := UITheme.button("8-BALL: ON" if eb_cat else "8-BALL: OFF")
+	eb_b.name = "EbBtn_%d" % cid
+	eb_b.toggle_mode = true
+	eb_b.set_pressed_no_signal(eb_cat)
+	eb_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eb_b.custom_minimum_size = Vector2(0, 34)
+	eb_b.add_theme_font_size_override("font_size", 13)
+	eb_b.clip_text = true
+	eb_b.tooltip_text = "Have the Magic 8-Ball farm, craft, upgrade and auto-equip %s's Showroom or worn kit." % String(e["name"])
+	if eb_cat:
+		eb_b.add_theme_color_override("font_color", UITheme.ACCENT)
+	eb_b.pressed.connect(func():
+		Sfx.play("ui_click", -8.0)
+		GameState.set_crew_eightball(cid, not GameState.crew_eightball_on(cid)))
+	btns.add_child(eb_b)
+
+	var kit_b := UITheme.button("KIT & RULES")
 	kit_b.name = "EditKit_%d" % cid
 	kit_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kit_b.custom_minimum_size = Vector2(0, 34)
-	kit_b.add_theme_font_size_override("font_size", 14)
+	kit_b.add_theme_font_size_override("font_size", 13)
+	kit_b.clip_text = true
 	kit_b.pressed.connect(func():
 		Sfx.play("ui_click", -8.0)
 		sel_id = cid
@@ -393,6 +413,57 @@ func _fill_cat_kit(kit: PanelKit, e: Dictionary) -> void:
 	var lo := G.crew_loadout(e)
 	kit.header("%s's Build" % e["name"], UITheme.ACCENT, WorldDB.CATS[e["coat"]]["art"],
 		"1:1 player combat stats · %s sheet DPS" % UITheme.compact(int(lo.get("peak_dps", 0))))
+
+	# v0.12.1: 1-click 8-Ball farming & improvement for this cat's Showroom or worn kit
+	var co := G.crew_order_for(cid)
+	var eb_active := G.crew_eightball_on(cid)
+	var eb_row := HBoxContainer.new()
+	eb_row.name = "CatEightBallRow"
+	eb_row.add_theme_constant_override("separation", 4)
+	kit.add_child(eb_row)
+	var eb_btn := UITheme.button("8-BALL FARM: ON" if eb_active else "8-BALL FARM & IMPROVE: OFF", "icon_shoggoth")
+	eb_btn.name = "CatEightBallToggle"
+	eb_btn.toggle_mode = true
+	eb_btn.set_pressed_no_signal(eb_active)
+	eb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eb_btn.custom_minimum_size = Vector2(0, 34)
+	eb_btn.add_theme_font_size_override("font_size", 13)
+	eb_btn.clip_text = true
+	if eb_active:
+		eb_btn.add_theme_color_override("font_color", UITheme.GOOD)
+	eb_btn.tooltip_text = "On: adds %s's Showroom build (or snapshots its worn kit) to the Magic 8-Ball so it farms materials, crafts pieces, raises tiers/quality/rolls/temper, and auto-equips upgrades onto %s. Manually tweaking a slot adapts the target automatically." % [String(e["name"]), String(e["name"])]
+	eb_btn.pressed.connect(func():
+		Sfx.play("ui_click", -8.0)
+		G.set_crew_eightball(cid, not G.crew_eightball_on(cid)))
+	eb_row.add_child(eb_btn)
+	if not co.is_empty():
+		var keep_on := bool(co.get("keep", false))
+		var keep_btn := UITheme.button("MAX OUT BUILD" if keep_on else "STOP WHEN BUILT")
+		keep_btn.name = "CatEightBallKeep"
+		keep_btn.toggle_mode = true
+		keep_btn.set_pressed_no_signal(keep_on)
+		keep_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		keep_btn.custom_minimum_size = Vector2(0, 34)
+		keep_btn.add_theme_font_size_override("font_size", 13)
+		keep_btn.clip_text = true
+		keep_btn.tooltip_text = "MAX OUT BUILD: also raise +, Malevolent quality, affixes, rolls and max Temper, then yield runs once 100% maxed. STOP WHEN BUILT: finish once all top-tier pieces, fuels and behaviors are on."
+		keep_btn.pressed.connect(func():
+			Sfx.play("ui_click", -8.0)
+			G.set_order_keep(String(co["ad"]), not bool(co.get("keep", false)), cid))
+		eb_row.add_child(keep_btn)
+	var cad := G.crew_target_ad(cid)
+	if eb_active and not co.is_empty():
+		var cst := G.cat_build_status(cid)
+		var st_line := "TARGET: %s  ·  %s" % [String(cad.get("product", co.get("ad", ""))).to_upper(),
+			("100% MAXED (YIELDING RUNS)" if bool(cst.get("done", false)) else G.goal_status(co, "eb").to_upper())]
+		if not G.eightball_on():
+			st_line += "  [8-BALL OFF — PRESS B TO FLY]"
+		var slbl := kit.note(st_line, UITheme.GOOD if bool(cst.get("done", false)) else UITheme.ACCENT)
+		slbl.name = "CatEightBallStatus"
+	else:
+		var tname := String(cad.get("product", "")).to_upper() if not cad.is_empty() else "WORN KIT"
+		var slbl2 := kit.note("8-BALL FARM OFF (TRACKS %s WHEN ENABLED — PRESS [B] TO FLY THE 8-BALL)." % tname, UITheme.TEXT_DIM)
+		slbl2.name = "CatEightBallStatus"
 
 	var qrow := HBoxContainer.new()
 	qrow.add_theme_constant_override("separation", 4)
@@ -567,14 +638,18 @@ func _fill_rules_and_telemetry(kit: PanelKit, e: Dictionary) -> void:
 	var dob := OptionButton.new()
 	dob.name = "CatDest"
 	dob.focus_mode = Control.FOCUS_NONE
-	var dests := []
+	var dests := ["auto_eb"]
+	var dmode := String(e.get("dest_mode", "fixed"))
+	var auto_d := G.crew_resolve_dest({"id": cid, "dest": e.get("dest", G.destination), "dest_mode": "eb"})
+	var auto_dname := String(WorldDB.DESTINATIONS.get(auto_d, {}).get("name", "OUTSKIRTS")).to_upper()
+	dob.add_item("AUTO: 8-BALL / OWN BUILD (%s)" % auto_dname)
 	var cur_d := String(e.get("dest", G.destination))
 	for d in WorldDB.DEST_ORDER:
 		if G.dest_unlocked(d):
 			var th := String(WorldDB.DESTINATIONS[d]["theme"]).to_upper()
 			dob.add_item("%s (%s · BEST T%d)" % [String(WorldDB.DESTINATIONS[d]["name"]).to_upper(), th, int(G.best_threat_at.get(d, 0))])
 			dests.append(d)
-	dob.select(maxi(0, dests.find(cur_d)))
+	dob.select(0 if dmode == "eb" else maxi(1, dests.find(cur_d)))
 	dob.item_selected.connect(func(idx):
 		G.crew_set_dest(cid, String(dests[idx])))
 	kit.add_child(dob)
