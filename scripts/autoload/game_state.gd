@@ -1182,7 +1182,7 @@ func _load_data(d: Dictionary) -> bool:
 	for key in ["showroom", "showroom_seen"]:
 		var into: Array = showroom if key == "showroom" else showroom_seen
 		for sid in (d.get(key, []) if d.get(key, []) is Array else []):
-			if not BuildAds.get_ad(String(sid)).is_empty() and not String(sid).begins_with("custom_") and not into.has(String(sid)):
+			if not BuildAds.get_ad(String(sid)).is_empty() and not String(sid).begins_with("custom_") and not String(sid).begins_with("cat_kit_") and not into.has(String(sid)):
 				into.append(String(sid))
 	if not _stock_ok():
 		restock_showroom()
@@ -5430,11 +5430,8 @@ func _eightball_start() -> String:
 	if d != destination:
 		choose_destination(d)
 	eightball["runs"] = int(eightball.get("runs", 0)) + 1
-	# v0.9.38: the crafting is for the build this run works (the list goes round a goal a
-	# run; they used to follow the first build on it). A run for another kind of goal crafts for the
-	# first build, and buys no pick.
-	var o: Dictionary = g if goal_kind(g) == "gear" and int(g.get("for", 0)) == 0 else eightball_order()
-	var ad := BuildAds.get_ad(String(o.get("ad", ""))) if not o.is_empty() else {}
+	_work_all_build_orders()
+	eightball_armor()
 	# v0.8.4: the goal this run works, what it stands at now, and where the run starts
 	_run_goal = g
 	_run_boss = d if RecipeDB.family(String(p.get("mat", ""))) in ["trophy", "rare"] else ""       # v0.9.90: a run for a boss's drop
@@ -5448,16 +5445,6 @@ func _eightball_start() -> String:
 	_eb_hold = true
 	_eb_truck = _goal_truck(p, d)
 	_apply_goal_set(g, d)                         # v0.9.48: the instruction's own start, truck call, loadout, filter and feast
-	if not ad.is_empty():                         # v0.8.1: build what the order lacks (v0.9.89: always; the switch is gone)
-		_owner_call(int(o["for"]), func(): return eightball_craft(ad))
-		_owner_call(int(o["for"]), func(): return temper_for_order(ad))      # v0.9.47
-		buy_for_build(ad)                         # v0.9.84: what a build that is not MY BUILD asks of its parts is bought
-	var w := wear_order()                         # v0.9.38: only the build marked WEAR is ever put on
-	improve_kit()                                 # v0.9.81: the parts you wear, raised; then MY BUILD's pieces, if the hands may swap
-	if not w.is_empty():
-		hands_dress()
-		_my_build_done_check()                    # v0.9.84
-		eightball_armor()                         # (a saved build may carry the armor it was saved in)
 	# v0.9.74: the career's run number, as the RUN lines have it (it was the 8-Ball's own count).
 	# v0.9.75: that comment sat inside the line and swallowed two of its five arguments: an error on every 8-Ball run.
 	# v0.9.84: the reason is the plan this run follows (it asked the whole list again for the note: a third of the wait)
@@ -5580,7 +5567,7 @@ func raise_step(it: Dictionary, ad: Dictionary = {}, top_only := false, skip_rer
 	var special := _is_keystone(it) or is_exotic(it)
 	if not top_only and not ad.is_empty() and not special and slot != BuildAds.key_slot(ad) and (ad.get("lanes", {}) as Dictionary).has(slot):
 		var want := String(ad["lanes"][slot])
-		if want != item_lane(it) and can_reforge(it, want):
+		if want != item_lane(it) and can_reforge(it, want) and not _shared_item_conflicts(it, ad, _owner, "lane", want):
 			return {"kind": "lane", "lane": want, "cost": reforge_cost(it)}
 	# v0.9.91 (D1): tempering is spread along the road. A temper its tier allows comes before the tier step when it
 	# costs less Sprinkles than that step, and before the rolls when no tier step is open (it came last of all: a
@@ -5606,7 +5593,8 @@ func raise_step(it: Dictionary, ad: Dictionary = {}, top_only := false, skip_rer
 			var match_n := affs.filter(func(a): return targets.has(String(a.get("id", "")))).size()
 			if match_n < mini(affs.size(), targets.size()):
 				for i in affs.size():
-					if not targets.has(String(affs[i].get("id", ""))) and not is_great(it, i):
+					var cur_aid := String(affs[i].get("id", ""))
+					if not targets.has(cur_aid) and not is_great(it, i) and not _shared_item_conflicts(it, ad, _owner, "reroll", cur_aid):
 						return {"kind": "reroll", "i": i, "cost": reroll_affix_cost(it, i)}
 		for i in affs.size():
 			if can_optimize(it, i):
@@ -5996,10 +5984,12 @@ func _build_slots_owned(ad: Dictionary) -> Dictionary:
 		if kslot != "" and String(ItemDB.part_def(base).get("keystone", "")) == kid:
 			out[kslot] = true
 		elif xslot != "" and base == xid:
-			out[xslot] = true
+			var want_xl := String((ad.get("lanes", {}) as Dictionary).get(xslot, ""))
+			if want_xl == "" or item_lane(it) == want_xl or not _shared_item_conflicts(it, ad, _owner, "lane", want_xl):
+				out[xslot] = true
 		elif fill:
 			var sid := item_set(it)
-			if sid != "" and BuildAds.set_need(ad, sid) > 0:
+			if sid != "" and BuildAds.set_need(ad, sid) > 0 and compatible_set_piece_for_ad(it, ad):
 				var s := item_slot(it)
 				if s != kslot and s != xslot:
 					out[s] = true
@@ -6020,7 +6010,12 @@ func build_role(it: Dictionary, ad: Dictionary) -> String:
 		return "piece" if String(it["base"]) == String(BuildAds.upgrade(ad).get("id", "")) else ""
 	var sid := item_set(it)
 	if sid != "":
-		return "piece" if BuildAds.set_need(ad, sid) > 0 and slot != BuildAds.key_slot(ad) and slot != build_xslot(ad) else ""
+		if BuildAds.set_need(ad, sid) > 0 and slot != BuildAds.key_slot(ad) and slot != build_xslot(ad):
+			return "piece"
+		if int(ad.get("cat_kit", 0)) > 0 and not BuildAds.has_set(ad) and slot != BuildAds.key_slot(ad) and slot != build_xslot(ad) \
+				and item_lane(it) == String((ad.get("lanes", {}) as Dictionary).get(slot, "")):
+			return "piece"
+		return ""
 	if String(ad.get("only", "")) != "":
 		return "piece" if slot == String(ad["only"]) else ""
 	if item_tier(it) < 1 or item_lane(it) != String((ad.get("lanes", {}) as Dictionary).get(slot, "")):
@@ -6068,7 +6063,11 @@ func plan_my_swap(ad: Dictionary, may_raise := true) -> Dictionary:
 		if pick.is_empty() or (not cur.is_empty() and int(pick["uid"]) == int(cur["uid"])):
 			continue
 		var ok := cur.is_empty()
-		if not ok and same_piece(pick, cur):
+		var want_lane := String((ad.get("lanes", {}) as Dictionary).get(slot, ""))
+		var want_muts := BuildAds.mutations(ad)
+		var cur_wrong_spec := not cur.is_empty() and ((not _is_keystone(cur) and not is_exotic(cur) and want_lane != "" and item_lane(cur) != want_lane and item_lane(pick) == want_lane) \
+			or (want_muts.has(String(pick.get("behavior", ""))) and not want_muts.has(String(cur.get("behavior", "")))))
+		if not ok and same_piece(pick, cur) and not cur_wrong_spec:
 			# v0.9.86: copies at the same level (tier, the half-step, quality, temper) are told apart by the score:
 			# the one the kit holds more with (its rolls and its mutation count for what they do). When the score
 			# cannot tell them apart, the rolls; when the levels differ, the higher level, as before. (The score
@@ -6079,8 +6078,8 @@ func plan_my_swap(ad: Dictionary, may_raise := true) -> Dictionary:
 			else:
 				ok = _copy_better(pick, cur)
 		elif not ok:
-			var fits := _build_piece(cur, ad) or (not _is_keystone(cur) and not is_exotic(cur) and item_lane(cur) == String((ad.get("lanes", {}) as Dictionary).get(slot, "")))
-			ok = not fits or (_build_piece(pick, ad) and not _build_piece(cur, ad))
+			var fits := _build_piece(cur, ad) or (not _is_keystone(cur) and not is_exotic(cur) and item_lane(cur) == want_lane)
+			ok = cur_wrong_spec or not fits or (_build_piece(pick, ad) and not _build_piece(cur, ad))
 			# v0.9.86: a piece behind in level still goes on as it is when the kit holds more with it by the score
 			# (a set piece that brings the set's next bonus, say); else it is raised to match, as before.
 			# v0.11.1: keystones (T4, no half-step: max 450) and exotics (T5, no half-step: max 550) cannot reach a
@@ -6371,6 +6370,236 @@ func hands_dress() -> Array:
 	return on
 
 
+var _dressing_crew := false
+var _working_orders := false
+
+
+## Raises worn parts in place for a Crew cat's active 8-Ball build order (weakest first, respecting reserve and shared-item conflicts).
+func improve_cat_kit(cid: int, ad: Dictionary, cap := IMPROVE_PER_GO) -> Array:
+	var e := find_crew(cid)
+	if e.is_empty() or ad.is_empty() or eightball.is_empty() or in_run:
+		return []
+	var floor_cash := hands_floor()
+	var done = _owner_call(cid, func():
+		var steps := []
+		var rerolled := {}
+		_batch += 1
+		for n in cap:
+			var best := {}
+			var best_st := {}
+			for slot in ItemDB.SLOTS:
+				var it := find_item(int(equipped.get(slot, 0)))
+				if it.is_empty() or part_out(int(it["uid"])):
+					continue
+				var st := build_raise_step(it, ad, rerolled)
+				if st.is_empty() or first_tier_holds(st["cost"]):
+					continue
+				if not _eb_affords(st["cost"], floor_cash) and _eb_broker_plan(st["cost"], floor_cash).is_empty():
+					continue
+				if best.is_empty() or part_level(it) < part_level(best):
+					best = it
+					best_st = st
+			if best.is_empty():
+				break
+			if not _eb_ensure_broker(best_st["cost"], floor_cash):
+				break
+			if String(best_st["kind"]) == "reroll":
+				rerolled[int(best["uid"])] = true
+			var did := _raise_do(best, best_st)
+			if did == "":
+				break
+			steps.append(did)
+		if steps.size() < cap:
+			_eightball_craft_pass(ad, floor_cash, steps, steps.size() + 1, ["mutate"])
+		_batch_end()
+		return steps)
+	var out: Array = done if done is Array else []
+	if not out.is_empty():
+		eightball["improved"] = int(eightball.get("improved", 0)) + out.size()
+		_note("EIGHTBALL", "improved %s's kit: %s" % [String(e["name"]), ", ".join(PackedStringArray(out))])
+	return out
+
+
+## Anti-downgrade auto-equip for a Crew cat's active 8-Ball build: raises newly crafted pieces to match worn stand-ins before swapping,
+## preserving the cat's chosen Armor and applying cleanly on its next run without interrupting an active off-screen sim.
+func hands_dress_crew(cid: int, ad: Dictionary = {}) -> Array:
+	var e := find_crew(cid)
+	if e.is_empty() or eightball.is_empty() or in_run:
+		return []
+	if ad.is_empty():
+		ad = crew_target_ad(cid)
+	if ad.is_empty():
+		return []
+	_dressing_crew = true
+	var res = _owner_call(cid, func():
+		_batch += 1
+		var raised := []
+		for r in plan_my_swap(ad)["raise"]:
+			var it := find_item(int(r[0]))
+			for n in 40:
+				if it.is_empty() or part_level(it) >= int(r[1]):
+					break
+				var st := raise_step(it, {}, true)
+				if st.is_empty() or not _eb_affords(st["cost"], hands_floor()) or not _eb_ensure_broker(st["cost"], hands_floor()):
+					break
+				var did := _raise_do(it, st)
+				if did == "":
+					break
+				raised.append(did)
+				it = find_item(int(r[0]))
+		var on := _apply_plan(plan_my_swap(ad, false), "%s's build (%s)" % [String(e["name"]), String(ad.get("product", ad.get("id", "")))])
+		_batch_end()
+		if not raised.is_empty():
+			_note("EIGHTBALL", "raised to match before putting on %s: %s" % [String(e["name"]), ", ".join(PackedStringArray(raised))])
+		return on)
+	_dressing_crew = false
+	_fix_crew_tanks(e)
+	return res if res is Array else []
+
+
+## Status of a cat's active 8-Ball build order ({done, next, lacks, why}), evaluated on that cat's worn kit.
+func cat_build_status(cid: int) -> Dictionary:
+	var e := find_crew(cid)
+	var o := crew_order_for(cid)
+	if e.is_empty() or o.is_empty():
+		return {"done": false, "next": "", "lacks": [], "why": ""}
+	var ad := BuildAds.get_ad(String(o.get("ad", "")))
+	if ad.is_empty():
+		return {"done": false, "next": "", "lacks": [], "why": ""}
+	var res = _owner_call(cid, func():
+		var out := {"done": false, "next": "", "lacks": [], "why": ""}
+		var floor_cash := hands_floor()
+		var cplan := eightball_craft_plan(ad)
+		for b in cplan:
+			var bk := String(b.get("kind", ""))
+			if not bk in ["set", "lane", "key", "exotic"]:
+				continue
+			var bcost := {}
+			var bfloor := floor_cash
+			match bk:
+				"set":
+					bcost = craft_cost(String(b["id"]))
+					if not set_blueprints.has(String(b["id"])):
+						bcost = bcost.duplicate()
+						_cost_add(bcost, set_blueprint_cost(String(b["id"])))
+					bfloor = first_tier_floor(floor_cash)
+				"lane":
+					bcost = craft_cost(ItemDB.lane_part(String(b["id"]), 1))
+					bfloor = first_tier_floor(floor_cash)
+				"key":
+					bcost = keystone_cost(String(b["id"]))
+				"exotic":
+					bcost = exotic_cost(String(b["id"]))
+			out["next"] = "%s (%s)" % [String(b.get("label", "a piece")).to_lower(), cost_text(bcost)]
+			out["why"] = "next for %s, build %s%s" % [String(e["name"]), out["next"], "" if _eb_affords(bcost, bfloor) else "; farming for it"]
+			return out
+		if bool(o.get("keep", false)):
+			var best := {}
+			var best_st := {}
+			for slot in ItemDB.SLOTS:
+				var it := find_item(int(equipped.get(slot, 0)))
+				if it.is_empty():
+					continue
+				var st := build_raise_step(it, ad)
+				if st.is_empty():
+					continue
+				if best.is_empty() or part_level(it) < part_level(best):
+					best = it
+					best_st = st
+			if not best.is_empty():
+				out["next"] = "%s, %s (%s)" % [item_name(best), String(RAISE_NAMES.get(String(best_st["kind"]), "a step")), cost_text(best_st["cost"])]
+				out["why"] = "every piece is in for %s: next, %s%s" % [String(e["name"]), out["next"], "" if _eb_affords(best_st["cost"], floor_cash) else "; farming for it"]
+				return out
+		else:
+			for slot in ItemDB.SLOTS:
+				var lit := find_item(int(equipped.get(slot, 0)))
+				if lit.is_empty():
+					continue
+				var lst := _build_step(lit, ad, slot)
+				if not lst.is_empty():
+					out["next"] = "%s, %s (%s)" % [item_name(lit), String(RAISE_NAMES.get(String(lst["kind"]), "a step")), cost_text(lst["cost"])]
+					out["why"] = "raising %s's build to top tier: %s" % [String(e["name"]), out["next"]]
+					return out
+		for b in cplan:
+			if String(b.get("kind", "")) == "mutate":
+				out["next"] = String(b.get("label", "a behavior")).to_lower()
+				out["why"] = "every piece is in for %s: rolling for %s" % [String(e["name"]), out["next"]]
+				return out
+		var wants := ad_match_missing(ad)
+		out["lacks"] = wants
+		if wants.is_empty() and (not bool(o.get("keep", false)) or max_craft_tier() >= TierTable.TOP):
+			out["done"] = true
+			out["why"] = "%s's build is finished" % String(e["name"])
+		elif max_craft_tier() < TierTable.TOP:
+			var nt := max_craft_tier() + 1
+			out["why"] = "%s's kit is at tier %d: tier %d opens at threat %d (best %d)" % [String(e["name"]), nt - 1, nt, int(Balance.TIER_UNLOCK[nt]), int(stats.get("best_threat", 0))]
+		else:
+			out["why"] = "still lacks for %s: %s" % [String(e["name"]), ", ".join(PackedStringArray(wants.slice(0, 3)))]
+		return out)
+	return res if res is Dictionary else {"done": false, "next": "", "lacks": [], "why": ""}
+
+
+func cat_build_finished(cid: int) -> bool:
+	var o := crew_order_for(cid)
+	if o.is_empty():
+		return false
+	memo_begin()
+	var key := "cbfin|%d|%s|%d|%d|%d|%d" % [cid, String(o.get("ad", "")), int(bool(o.get("keep", false))), stash.size(), _rev, named.hash()]
+	if not _memo.has(key):
+		_memo[key] = int(order_next_step(o).get("step", -1)) < 0 and bool(cat_build_status(cid)["done"])
+	var out := bool(_memo[key])
+	memo_end()
+	return out
+
+
+## Executes crafting, raising, tempering, and anti-downgrade dressing across all unpaused builds in ▲/▼ list order.
+func _work_all_build_orders() -> Dictionary:
+	var summary := {"crafted": [], "on": []}
+	if _working_orders or eightball.is_empty() or in_run:
+		return summary
+	_working_orders = true
+	var saw_wear := false
+	for g in goals().duplicate():
+		if goal_kind(g) != "gear" or goal_paused(g):
+			continue
+		var fid := int(g.get("for", 0))
+		var ad := BuildAds.get_ad(String(g.get("ad", "")))
+		if ad.is_empty():
+			continue
+		if fid <= 0:
+			var made0 = _owner_call(0, func(): return eightball_craft(ad))
+			if made0 is Array:
+				summary["crafted"].append_array(made0)
+			_owner_call(0, func(): return temper_for_order(ad))
+			if is_wear_order(g):
+				saw_wear = true
+				improve_kit()
+				summary["on"].append_array(hands_dress())
+				_my_build_done_check()
+			else:
+				buy_for_build(ad)
+		else:
+			if find_crew(fid).is_empty():
+				continue
+			var madec = _owner_call(fid, func(): return eightball_craft(ad))
+			if madec is Array:
+				summary["crafted"].append_array(madec)
+			_owner_call(fid, func(): return temper_for_order(ad))
+			hands_dress_crew(fid, ad)
+			if bool(g.get("keep", false)):
+				improve_cat_kit(fid, ad)
+			else:
+				_owner_call(fid, func(): return buy_for_build(ad))
+			hands_dress_crew(fid, ad)
+	if not saw_wear and eightball_on():
+		improve_kit()
+		if not wear_order().is_empty():
+			summary["on"].append_array(hands_dress())
+			_my_build_done_check()
+	_working_orders = false
+	return summary
+
+
 # ----------------------------------------------------------------------- v0.9.38: the wait, the stops, the notice
 const EB_DELAYS := [3, 8, 15, 30]
 const EB_RUNS := [0, 5, 10, 25, 50]
@@ -6548,7 +6777,7 @@ func _ad_bill(ad: Dictionary) -> Dictionary:
 	for it in stash:
 		var isid := item_set(it)
 		var islot := item_slot(it)
-		if isid != "" and String(set_slot.get(islot, "")) == isid and available_to_owner(it):
+		if isid != "" and String(set_slot.get(islot, "")) == isid and compatible_set_piece_for_ad(it, ad):
 			own_set[islot] = maxi(int(own_set.get(islot, 0)), item_tier(it))
 	for slot in ItemDB.SLOTS:
 		if slot == kslot or slot == xslot:
@@ -6699,14 +6928,18 @@ func my_build_places(mutants := false) -> Dictionary:
 func material_demand() -> Dictionary:
 	var out := {}
 	for g in goals():
-		if goal_kind(g) != "gear" or int(g.get("for", 0)) != 0:
+		if goal_kind(g) != "gear":
 			continue
+		var fid := int(g.get("for", 0))
 		var ad := BuildAds.get_ad(String(g.get("ad", "")))
 		if ad.is_empty():
 			continue
 		var product := String(ad.get("product", ad.get("id", "")))
+		if fid > 0:
+			product += " (%s)" % order_for_name(fid).capitalize()
 		var mine := is_wear_order(g)
-		for n in _ad_needs(ad, true):
+		var needs_arr = _owner_call(fid, func(): return _ad_needs(ad, true))
+		for n in (needs_arr if needs_arr is Array else []):
 			var k := String(n["id"])
 			if not out.has(k):
 				out[k] = []
@@ -6763,11 +6996,16 @@ func needs_by_place() -> Dictionary:
 	for g in goal_list("eb"):
 		if goal_kind(g) != "gear":
 			continue
+		var fid := int(g.get("for", 0))
 		var ad := BuildAds.get_ad(String(g.get("ad", "")))
 		if ad.is_empty():
 			continue
-		for n in ad_needs(ad):
-			var key := "%s|%s" % [String(ad.get("id", "")), String(n["id"])]
+		var needs_arr = _owner_call(fid, func(): return ad_needs(ad))
+		var build_lbl := String(ad.get("product", ad.get("id", "")))
+		if fid > 0:
+			build_lbl += " (%s)" % order_for_name(fid).capitalize()
+		for n in (needs_arr if needs_arr is Array else []):
+			var key := "%s|%d|%s" % [String(ad.get("id", "")), fid, String(n["id"])]
 			if seen.has(key):
 				continue
 			seen[key] = true
@@ -6775,7 +7013,7 @@ func needs_by_place() -> Dictionary:
 			for d in places:
 				if not out.has(d):
 					out[d] = []
-				out[d].append({"id": n["id"], "name": n["name"], "short": n["short"], "for": n["for"], "build": String(ad.get("product", ad.get("id", "")))})
+				out[d].append({"id": n["id"], "name": n["name"], "short": n["short"], "for": n["for"], "build": build_lbl})
 	return out
 
 func ad_plan(ad: Dictionary) -> Array:
@@ -7265,7 +7503,7 @@ func _holds_with(eq: Dictionary, tk: Array) -> float:
 ## of a threat level more. 0 for the worn part and for anything that isn't a gun part. Worked out once per part
 ## per change. (v0.9.24 to v0.9.85: a share of the sheet's power, +12%, which could not see a set, a keystone, an
 ## exotic or a mutation.)
-var _score_cache := {"rev": -1, "dest": "", "base": 0.0, "by": {}}
+var _score_cache := {"rev": -1, "dest": "", "owner": -1, "eq": 0, "base": 0.0, "by": {}}
 
 
 func part_score(it: Dictionary) -> float:
@@ -7277,8 +7515,9 @@ func part_score(it: Dictionary) -> float:
 	var uid := int(it["uid"])
 	if int(equipped.get(slot, 0)) == uid:
 		return 0.0
-	if int(_score_cache["rev"]) != _rev or String(_score_cache["dest"]) != destination:
-		_score_cache = {"rev": _rev, "dest": destination, "base": kit_holds(), "by": {}}
+	var eq_h := equipped.hash()
+	if int(_score_cache["rev"]) != _rev or String(_score_cache["dest"]) != destination or int(_score_cache.get("owner", -1)) != _owner or int(_score_cache.get("eq", 0)) != eq_h:
+		_score_cache = {"rev": _rev, "dest": destination, "owner": _owner, "eq": eq_h, "base": kit_holds(), "by": {}}
 	var by: Dictionary = _score_cache["by"]
 	if by.has(uid):
 		return float(by[uid])
@@ -7419,7 +7658,7 @@ func _plan_for_ad(ad: Dictionary) -> Dictionary:
 		if slot == kslot:
 			var keys := cands.filter(func(it): return String(ItemDB.part_def(it["base"]).get("keystone", "")) == kid)
 			if not keys.is_empty():
-				keys.sort_custom(func(a, b): return int(a["quality"]) > int(b["quality"]))
+				keys.sort_custom(func(a, b): return part_level(a) > part_level(b))
 				eq[slot] = int(keys[0]["uid"])
 				continue
 		cands = cands.filter(func(it): return not _is_keystone(it) and not String(it["base"]).begins_with("exo_"))
@@ -7468,7 +7707,7 @@ func _plan_for_ad(ad: Dictionary) -> Dictionary:
 			var cur_ig := find_item(int(eq.get(xslot, 0)))
 			var cs := item_set(cur_ig)
 			if BuildAds.set_need(ad, cs) == 0 or int(_set_counts(eq).get(cs, 0)) > BuildAds.set_need(ad, cs):
-				exs.sort_custom(func(a, b): return int(a["quality"]) > int(b["quality"]))
+				exs.sort_custom(func(a, b): return part_level(a) > part_level(b))
 				eq[xslot] = int(exs[0]["uid"])
 	_plan_mutations(ad, eq, kslot, xslot)
 	return _plan_tanks(ad, eq, tk, kslot, before)
@@ -7609,8 +7848,27 @@ func _apply_plan(plan: Dictionary, why: String, only_uids: Array = []) -> Array:
 ## or none: the most power for you, the best free parts for a cat). Every button that dressed somebody
 ## (EQUIP BEST, PUT IT ON, WEAR ITS ORDER, BEST FREE PARTS) calls this.
 func equip_best(for_id := 0, ad: Dictionary = {}) -> Dictionary:
-	if for_id > 0:                                   # v0.9.29: cats wear no parts; nothing to dress
-		return {"on": [], "ad": "", "held": ""}
+	if for_id > 0:
+		var e := find_crew(for_id)
+		if e.is_empty():
+			return {"on": [], "ad": "", "held": ""}
+		if ad.is_empty():
+			ad = crew_target_ad(for_id)
+		if not ad.is_empty():
+			var before_p := kit_power(crew_loadout(e))
+			_dressing_crew = true
+			var on_c = _owner_call(for_id, func():
+				var pl := plan_for_ad(ad)
+				return _apply_plan(pl, "equip best for %s (%s)" % [String(e["name"]), String(ad["product"])]))
+			_dressing_crew = false
+			e["build_ad"] = String(ad["id"])
+			e["kit_label"] = String(ad.get("product", ad["id"]))
+			_fix_crew_tanks(e)
+			_commit()
+			return {"on": on_c if on_c is Array else [], "before": before_p, "after": kit_power(crew_loadout(e)), "ad": ad.get("product", ""), "held": ""}
+		var before_f := kit_power(crew_loadout(e))
+		crew_fill(for_id)
+		return {"on": ["best parts"], "before": before_f, "after": kit_power(crew_loadout(e)), "ad": "", "held": ""}
 	# v0.9.81: with no build named it is MY BUILD (the picker of v0.9.63 is gone); with none marked, the most power
 	if ad.is_empty():
 		ad = my_build()
@@ -7726,26 +7984,22 @@ func ad_match_missing(ad: Dictionary) -> Array:
 ## (and, with EQUIP BEST AFTER EACH RUN on, re-equip the whole kit until the ad is matched), and
 ## when the ad is matched move on to the next in the queue. Returns {locked, on, matched, next}.
 func _order_after_run(fresh: Array) -> Dictionary:
-	var o: Dictionary = _run_goal if (_eb_run and goal_kind(_run_goal) == "gear" and int(_run_goal.get("for", 0)) == 0 and _index_same(goals(), _run_goal) >= 0) else eightball_order()
+	var o: Dictionary = _run_goal if (_eb_run and goal_kind(_run_goal) == "gear" and _index_same(goals(), _run_goal) >= 0) else eightball_order()
 	var ad := BuildAds.get_ad(String(o.get("ad", ""))) if not o.is_empty() else {}
-	if ad.is_empty():
+	if ad.is_empty() and orders().is_empty():
+		improve_kit()
+		hands_dress()
 		return {}
-	var fid := int(o["for"])
+	var fid := int(o.get("for", 0))
 	var out := {"locked": 0, "on": [], "matched": false, "next": "", "crafted": [], "for": order_for_name(fid)}
-	var wanted := []
-	var made = _owner_call(fid, func(): return eightball_craft(ad))      # v0.8.1 (v0.9.89: always; CRAFT FOR THE ORDERS was a switch)
-	out["crafted"] = made if made is Array else []
-	for it in stash.slice(stash.size() - (out["crafted"] as Array).size()):
-		wanted.append(int(it["uid"]))
 	for it in fresh:
 		if any_order_wants(it):                         # v0.8.2: loot for any order is locked
 			if not is_locked(it):
 				_eb_lock(it)
 				out["locked"] = int(out["locked"]) + 1
-			if ad_wants(it, ad):
-				wanted.append(int(it["uid"]))
-	improve_kit()                                      # v0.9.81
-	out["on"] = hands_dress()                          # (MY BUILD's pieces, when the hands may swap)
+	var wk := _work_all_build_orders()
+	out["crafted"] = wk["crafted"]
+	out["on"] = wk["on"]
 	if int(out["locked"]) > 0:
 		_note("LOCK", "%d new part(s) for the orders" % int(out["locked"]))
 	var done := _check_orders()
@@ -7808,6 +8062,13 @@ func crew_plan(cat_id := -1) -> Dictionary:
 func _crew_plan(cat_id := -1) -> Dictionary:
 	if eightball.is_empty():
 		return {}
+	if cat_id > 0:
+		var co := crew_order_for(cat_id)
+		if not co.is_empty() and not goal_paused(co):
+			var cp_own := goal_plan(co, 0, true)
+			if cp_own.has("dest"):
+				cp_own["goal"] = co
+				return cp_own
 	var which := ("cat:%d" % cat_id) if cat_id >= 0 else "crew"
 	var lp := list_plan(which)
 	var p: Dictionary = (lp["plan"] as Dictionary).duplicate()
@@ -7910,7 +8171,7 @@ func _eightball_craft_plan(ad: Dictionary) -> Array:
 		var have := 0
 		var owned_slots := {}
 		for it in stash:
-			if item_set(it) == sid and available_to_owner(it):
+			if item_set(it) == sid and compatible_set_piece_for_ad(it, ad):
 				owned_slots[item_slot(it)] = true
 		for sl in owned_slots:
 			taken[sl] = true
@@ -7948,7 +8209,7 @@ func _eightball_craft_plan(ad: Dictionary) -> Array:
 		if _is_keystone(it):
 			wanted = rslot == kslot and String(ItemDB.part_def(it.get("base", "")).get("keystone", "")) == BuildAds.key_id(ad)
 		elif rsid != "":
-			wanted = BuildAds.set_need(ad, rsid) > 0 and rslot != kslot
+			wanted = BuildAds.set_need(ad, rsid) > 0 and rslot != kslot and compatible_set_piece_for_ad(it, ad)
 		else:
 			wanted = String(ad["lanes"].get(rslot, "")) == item_lane(it) and ad_wants(it, ad, false)
 		# v0.9.90 (B2): not a part the build is going to replace (a plain part where the slot's piece is owned, a set
@@ -7974,7 +8235,7 @@ func _eightball_craft_plan(ad: Dictionary) -> Array:
 		var want := String(ad["lanes"][slot2])
 		if item_lane(it) == want:
 			on_lane[slot2] = maxi(int(on_lane.get(slot2, -1)), part_level(it))
-		elif not part_out(int(it["uid"])) and can_reforge(it, want) and not _other_order_keeps(it, ad):
+		elif not part_out(int(it["uid"])) and can_reforge(it, want) and not _other_order_keeps(it, ad) and not _shared_item_conflicts(it, ad, _owner, "lane", want):
 			if not off_lane.has(slot2) or part_level(it) > part_level(off_lane[slot2]):
 				off_lane[slot2] = it
 	for slot2 in off_lane:
@@ -8010,28 +8271,80 @@ func _eightball_craft_plan(ad: Dictionary) -> Array:
 			# v0.9.90 (C2): built on the build's lane for its slot (it was the exotic's own lane: a Carousel chassis on a Saddle build)
 			out.append({"kind": "exotic", "id": xid, "lane": String((ad.get("lanes", {}) as Dictionary).get(build_xslot(ad), "")), "label": String(up["name"])})
 	# 4. v0.9.2: a mutation it seeks that no part of the build has: MUTATE a worn part of the build
-	# (Mutated or Malevolent, not the keystone or the exotic, not one carrying another it seeks)
+	# (Mutated or Malevolent, not one carrying another it seeks, and never overwriting a shared item another build needs)
 	var muts := BuildAds.mutations(ad)
 	var used_uids := {}
-	var plan_eq: Dictionary = plan_for_ad(ad)["eq"] if not (ck["muts"] as Array).is_empty() and _owner <= 0 else equipped     # v0.9.38: the build's best kit, worn or not
+	var plan_eq: Dictionary = plan_for_ad(ad)["eq"] if not (ck["muts"] as Array).is_empty() else equipped
+	var worn_muts := {}
+	for s_m in ItemDB.SLOTS:
+		var w_it := find_item(int(plan_eq.get(s_m, 0)))
+		if not w_it.is_empty() and String(w_it.get("behavior", "")) != "":
+			worn_muts[String(w_it["behavior"])] = true
 	for m in ck["muts"]:
-		if bool(m["have"]):
+		var want_beh := String(m["id"])
+		if worn_muts.has(want_beh):
 			continue
 		var best := {}
+		var blocked_by_share := false
 		for slot in ItemDB.SLOTS:
 			var it := find_item(int(plan_eq.get(slot, 0)))
-			# v0.9.55: the build's keystone and exotic take a behavior too, and first: they are the parts
-			# of the kit that are never traded up, so a behavior rolled on one stays
 			var fixed := _is_keystone(it) or is_exotic(it)
-			if it.is_empty() or used_uids.has(int(it["uid"])) or not can_mutate(it) \
-					or muts.has(String(it.get("behavior", ""))) or not (fixed or ad_wants(it, ad, false)):
+			if it.is_empty() or used_uids.has(int(it["uid"])) or muts.has(String(it.get("behavior", ""))) or not (fixed or ad_wants(it, ad, false)):
+				continue
+			if _shared_item_conflicts(it, ad, _owner, "mutate", want_beh):
+				blocked_by_share = true
+				continue
+			if not can_mutate(it):
 				continue
 			var best_fixed := not best.is_empty() and (_is_keystone(best) or is_exotic(best))
 			if best.is_empty() or (fixed and not best_fixed) or (fixed == best_fixed and _ad_rank(it, ad, String(ad["lanes"].get(slot, ""))) > _ad_rank(best, ad, String(ad["lanes"].get(item_slot(best), "")))):
 				best = it
 		if not best.is_empty():
 			used_uids[int(best["uid"])] = true
-			out.append({"kind": "mutate", "id": int(best["uid"]), "beh": String(m["id"]), "label": "%s, GIVEN %s" % [item_name(best), String(m["name"]).to_upper()]})
+			out.append({"kind": "mutate", "id": int(best["uid"]), "beh": want_beh, "label": "%s, GIVEN %s" % [item_name(best), String(m["name"]).to_upper()]})
+		elif blocked_by_share:
+			for fslot in ItemDB.SLOTS:
+				if fslot == kslot or fslot == xslot:
+					continue
+				var cur_it := find_item(int(plan_eq.get(fslot, 0)))
+				if cur_it.is_empty() or not _shared_item_conflicts(cur_it, ad, _owner, "mutate", want_beh):
+					continue
+				var fork_copy := {}
+				for cit in stash:
+					if item_slot(cit) != fslot or int(cit["uid"]) == int(cur_it["uid"]) or _is_keystone(cit) or is_exotic(cit):
+						continue
+					if used_uids.has(int(cit["uid"])) or muts.has(String(cit.get("behavior", ""))):
+						continue
+					var want_set := item_set(cur_it)
+					var ok_piece := (item_set(cit) == want_set) if BuildAds.set_need(ad, want_set) > 0 else (item_set(cit) == "" and item_lane(cit) == String((ad.get("lanes", {}) as Dictionary).get(fslot, "")))
+					if not ok_piece or _shared_item_conflicts(cit, ad, _owner, "mutate", want_beh):
+						continue
+					if fork_copy.is_empty() or part_level(cit) > part_level(fork_copy):
+						fork_copy = cit
+				if not fork_copy.is_empty():
+					var f_uid := int(fork_copy["uid"])
+					used_uids[f_uid] = true
+					var want_flane := String((ad.get("lanes", {}) as Dictionary).get(fslot, ""))
+					if want_flane != "" and item_lane(fork_copy) != want_flane and can_reforge(fork_copy, want_flane):
+						out.append({"kind": "reforge", "id": f_uid, "lane": want_flane, "label": "%s INTO %s" % [item_name(fork_copy), BuildAds.lane_name(want_flane)]})
+					if item_tier(fork_copy) < top and can_forge_up(fork_copy):
+						out.append({"kind": "raise", "id": f_uid, "label": "%s TO T%d" % [item_name(fork_copy), item_tier(fork_copy) + 1]})
+					if can_mutate(fork_copy):
+						out.append({"kind": "mutate", "id": f_uid, "beh": want_beh, "label": "%s, GIVEN %s" % [item_name(fork_copy), String(m["name"]).to_upper()]})
+					elif int(fork_copy.get("quality", 1)) < 3 and quality_up_block(fork_copy) == "":
+						out.append({"kind": "qual_for_mut", "id": f_uid, "label": "%s TO MUTATED (FOR %s)" % [item_name(fork_copy), String(m["name"]).to_upper()]})
+					break
+				var fsid := item_set(cur_it)
+				if fsid != "" and BuildAds.set_need(ad, fsid) > 0 and SetDB.SETS.has(fsid):
+					for fpiece in SetDB.SETS[fsid]["pieces"]:
+						if String(ItemDB.part_def(fpiece).get("slot", "")) == fslot:
+							out.append({"kind": "set", "id": fpiece, "label": "%s (SEPARATE COPY FOR %s)" % [ItemDB.part_def(fpiece).get("name", fpiece), String(m["name"]).to_upper()]})
+							break
+				else:
+					var flane := String((ad.get("lanes", {}) as Dictionary).get(fslot, ""))
+					if flane != "" and can_craft_lane(flane, 1):
+						out.append({"kind": "lane", "id": flane, "slot": fslot, "label": "%s T1 (SEPARATE COPY FOR %s)" % [BuildAds.lane_name(flane), String(m["name"]).to_upper()]})
+				break
 	# 5. v0.9.88: last, what it has is raised a tier (building what is missing comes first)
 	for key in raise_seen:
 		var rit: Dictionary = raise_seen[key]
@@ -8084,7 +8397,7 @@ func craft_for_ad_steps(ad: Dictionary, for_id := 0) -> int:
 
 func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := EIGHTBALL_CRAFTS_PER_GO, only: Array = []) -> void:
 	var done_reforge := {}
-	var goal := order_goal(String(ad.get("id", "")))         # v0.9.47: the order's budget, and a switch a kind of work
+	var goal := order_goal(String(ad.get("id", "")), _owner)         # v0.9.47: the order's budget, and a switch a kind of work
 	var cplan := eightball_craft_plan(ad)
 	# v0.9.90: a slot whose keystone or exotic this same go is about to build gets no stand-in first
 	var soon := {}
@@ -8097,7 +8410,9 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 	for step in cplan:
 		if made.size() >= cap:
 			break
-		if not craft_kind_on(String(step["kind"])) or (not only.is_empty() and not only.has(String(step["kind"]))):
+		var skind := String(step["kind"])
+		var ckind := "mutate" if skind == "qual_for_mut" else skind
+		if not craft_kind_on(ckind) or (not only.is_empty() and not only.has(skind) and not only.has(ckind)):
 			continue
 		if _order_budget_left(ad) == 0:
 			break
@@ -8151,6 +8466,22 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 					buy_exotic_blueprint(xid)
 				if exotic_blueprints.has(xid) and _eb_affords(exotic_cost(xid), floor_cash) and _eb_ensure_broker(exotic_cost(xid), floor_cash):
 					it = craft_exotic(xid, String(step.get("lane", "")))
+			"qual_for_mut":
+				var qit := find_item(int(step["id"]))
+				if qit.is_empty() or int(qit.get("quality", 1)) >= 3 or quality_up_block(qit) != "":
+					continue
+				var q_did := false
+				while int(qit.get("quality", 1)) < 3 and quality_up_block(qit) == "" and _eb_affords(upgrade_quality_cost(qit), floor_cash) and _eb_ensure_broker(upgrade_quality_cost(qit), floor_cash):
+					if not upgrade_quality(int(step["id"])):
+						break
+					q_did = true
+				if q_did:
+					if not is_locked(qit):
+						_eb_lock(qit)
+					made.append("%s raised to %s" % [item_short_name(qit), String(ItemDB.QUALITIES[int(qit["quality"])]["name"])])
+					if not goal.is_empty() and cash0 > cash:
+						goal["cash_spent"] = int(goal.get("cash_spent", 0)) + int(cash0 - cash)
+				continue
 			"mutate":                                    # v0.9.88: the mutation it seeks, named (it was a reroll that might miss)
 				var mit := find_item(int(step["id"]))
 				var want_b := String(step.get("beh", ""))
@@ -8297,9 +8628,14 @@ func overseer_wants_fuel(fuel: String) -> bool:
 	if ad.is_empty() or _owner > 0:
 		return true
 	var fuels: Array = ad.get("fuels", [])
-	if fuels.is_empty() or fuels.has(fuel):
+	if fuels.is_empty() or fuels.has(fuel) or my_build_finished():
 		return true
-	return my_build_finished()
+	for g in goals():
+		if goal_kind(g) == "gear" and int(g.get("for", 0)) > 0 and not goal_paused(g):
+			var cad := BuildAds.get_ad(String(g.get("ad", "")))
+			if (cad.get("fuels", []) as Array).has(fuel):
+				return true
+	return false
 
 
 ## v0.9.38: the order the Overseer works its groups in (every group, the saved order first).
@@ -10358,6 +10694,9 @@ func hire_cat() -> Dictionary:
 		"tanks": tanks.duplicate(true),
 		"armor": armor_id,
 		"dest": destination if dest_unlocked(destination) else "outskirts",
+		"dest_mode": "fixed",
+		"build_ad": "",
+		"kit_spec": {},
 		"start_mode": "auto",
 		"start_threat": 0,
 		"truck_mode": "hurt",
@@ -10435,6 +10774,9 @@ func _sanitize_crew(raw) -> Array:
 		var tm := str(r.get("truck_mode", "hurt"))
 		if not tm in ["hurt", "auto", "threat"]:
 			tm = "hurt"
+		var dmode := str(r.get("dest_mode", "fixed"))
+		if not dmode in ["fixed", "eb"]:
+			dmode = "fixed"
 		var e := {
 			"id": int(r.get("id", next_crew_id)),
 			"name": str(r.get("name", "Cat")).left(24),
@@ -10443,6 +10785,10 @@ func _sanitize_crew(raw) -> Array:
 			"tanks": raw_tanks,
 			"armor": arm,
 			"dest": dest,
+			"dest_mode": dmode,
+			"build_ad": str(r.get("build_ad", "")).left(48),
+			"kit_spec": {},
+			"kit_label": str(r.get("kit_label", "")).left(40),
 			"start_mode": sm,
 			"start_threat": maxi(0, int(r.get("start_threat", 0))),
 			"truck_mode": tm,
@@ -10470,6 +10816,16 @@ func _sanitize_crew(raw) -> Array:
 						 "odds": clampf(float(tr.get("odds", 0.5)), 0.0, 1.0), "kills": maxi(0, int(tr.get("kills", 0))),
 						 "seed": int(tr.get("seed", 0))}
 		_fix_crew_tanks(e)
+		var raw_spec = r.get("kit_spec", {})
+		if raw_spec is Dictionary and not (raw_spec as Dictionary).is_empty():
+			var dspec: Dictionary = (raw_spec as Dictionary).duplicate(true)
+			dspec["id"] = cat_kit_ad_id(int(e["id"]))
+			var clean_spec := _sanitize_custom_ad(dspec)
+			if not clean_spec.is_empty():
+				clean_spec["cat_kit"] = int(e["id"])
+				e["kit_spec"] = clean_spec
+		if (e["kit_spec"] as Dictionary).is_empty() and String(e.get("build_ad", "")) == cat_kit_ad_id(int(e["id"])):
+			e["kit_spec"] = _build_cat_kit_spec(e)
 		out.append(e)
 	return out
 
@@ -10483,6 +10839,7 @@ func _with_kit(e: Dictionary, cb: Callable) -> Variant:
 	if not ItemDB.ARMORS.has(armor_id):
 		armor_id = ItemDB.STARTER_ARMOR
 	var out = cb.call()
+	e["equipped"] = equipped
 	e["tanks"] = tanks
 	equipped = keep[0]
 	tanks = keep[1]
@@ -10581,6 +10938,7 @@ func crew_assign(id: int, uid: int) -> bool:
 				e["equipped"].erase(s)
 	e["equipped"][slot] = uid
 	_fix_crew_tanks(e)
+	_sync_crew_kit_tweak(e)
 	_note("CREW", "%s equipped %s in %s" % [e["name"], item_name(it), slot])
 	_commit()
 	return true
@@ -10592,6 +10950,7 @@ func crew_unassign(id: int, slot: String) -> void:
 		return
 	e["equipped"].erase(slot)
 	_fix_crew_tanks(e)
+	_sync_crew_kit_tweak(e)
 	_commit()
 
 
@@ -10615,6 +10974,7 @@ func crew_set_fuel(id: int, mount: int, fuel: String) -> void:
 	tk[mount]["fuel"] = fuel
 	e["tanks"] = tk
 	_fix_crew_tanks(e)
+	_sync_crew_kit_tweak(e)
 	_commit()
 
 
@@ -10636,6 +10996,7 @@ func crew_copy_player(id: int) -> bool:
 	e["armor"] = armor_id
 	e["kit_label"] = "My Worn Kit"
 	_fix_crew_tanks(e)
+	_sync_crew_kit_tweak(e, "My Worn Kit")
 	_note("CREW", "%s copied player kit" % e["name"])
 	_commit()
 	return true
@@ -10650,8 +11011,10 @@ func crew_apply_loadout(id: int, lo_idx: int) -> bool:
 	e["tanks"] = (l.get("tanks", []) as Array).duplicate(true)
 	var arm := str(l.get("armor", armor_id))
 	e["armor"] = arm if owned_armors.has(arm) else armor_id
-	e["kit_label"] = String(l.get("name", "Loadout %d" % (lo_idx + 1)))
+	var lo_lbl := String(l.get("name", "Loadout %d" % (lo_idx + 1)))
+	e["kit_label"] = lo_lbl
 	_fix_crew_tanks(e)
+	_sync_crew_kit_tweak(e, lo_lbl)
 	_note("CREW", "%s loaded %s" % [e["name"], e["kit_label"]])
 	_commit()
 	return true
@@ -10662,13 +11025,21 @@ func crew_equip_ad(id: int, ad_id: String) -> bool:
 	var ad := BuildAds.get_ad(ad_id)
 	if e.is_empty() or ad.is_empty():
 		return false
+	ad_id = String(ad["id"])
+	_dressing_crew = true
 	var plan: Dictionary = _owner_call(id, func(): return plan_for_ad(ad))
+	_dressing_crew = false
 	if plan.is_empty():
 		return false
 	e["equipped"] = (plan.get("eq", {}) as Dictionary).duplicate()
 	e["tanks"] = (plan.get("tanks", []) as Array).duplicate(true)
+	e["build_ad"] = ad_id
 	e["kit_label"] = String(ad.get("product", ad_id))
 	_fix_crew_tanks(e)
+	var co := crew_order_for(id)
+	if not co.is_empty() and String(co.get("ad", "")) != ad_id:
+		co["ad"] = ad_id
+		_note("EIGHTBALL", "updated %s's 8-Ball build target to %s" % [e["name"], e["kit_label"]])
 	_note("CREW", "%s equipped build %s" % [e["name"], e["kit_label"]])
 	_commit()
 	return true
@@ -10691,6 +11062,7 @@ func crew_fill(id: int) -> int:
 			break
 	_fix_crew_tanks(e)
 	if added > 0:
+		_sync_crew_kit_tweak(e)
 		_commit()
 	return added
 
@@ -10702,13 +11074,170 @@ func crew_strip(id: int) -> void:
 	e["equipped"] = {}
 	e["tanks"] = []
 	e.erase("kit_label")
+	_sync_crew_kit_tweak(e)
 	_commit()
+
+
+func cat_kit_ad_id(cid: int) -> String:
+	return "cat_kit_%d" % cid
+
+
+func _build_cat_kit_spec(e: Dictionary) -> Dictionary:
+	var cid := int(e.get("id", 0))
+	var d := _kit_as_ad(e.get("equipped", {}), e.get("tanks", []))
+	d["id"] = cat_kit_ad_id(cid)
+	d["product"] = "%s's Worn Kit" % String(e.get("name", "Cat"))
+	var cdest := String(e.get("dest", destination))
+	if WorldDB.DESTINATIONS.has(cdest):
+		d["dest"] = cdest
+	var spec := _sanitize_custom_ad(d)
+	if not spec.is_empty():
+		spec["cat_kit"] = cid
+	return spec
+
+
+func cat_kit_ad(ad_id: String) -> Dictionary:
+	if not ad_id.begins_with("cat_kit_"):
+		return {}
+	var cid := int(ad_id.trim_prefix("cat_kit_"))
+	var e := find_crew(cid)
+	if e.is_empty():
+		return {}
+	var spec = e.get("kit_spec", {})
+	if not (spec is Dictionary) or (spec as Dictionary).is_empty():
+		spec = _build_cat_kit_spec(e)
+		e["kit_spec"] = spec
+	var out: Dictionary = (spec as Dictionary).duplicate(true)
+	out["cat_kit"] = cid
+	out["product"] = "%s's Worn Kit" % String(e.get("name", "Cat"))
+	return out
+
+
+## Auto-adapts a cat's tracked 8-Ball build target whenever you manually tweak its kit, detaching from a strict Showroom ad
+## into `cat_kit_<cid>` so the 8-Ball never overwrites your manual test edits on the next run.
+func _sync_crew_kit_tweak(e: Dictionary, explicit_label := "") -> void:
+	if _dressing_crew or e.is_empty():
+		return
+	var cid := int(e["id"])
+	var kid := cat_kit_ad_id(cid)
+	e["kit_spec"] = _build_cat_kit_spec(e)
+	var prev_ad := String(e.get("build_ad", ""))
+	if prev_ad != "" and prev_ad != kid:
+		e["build_ad"] = kid
+	if explicit_label != "":
+		e["kit_label"] = explicit_label
+	elif prev_ad != "" and prev_ad != kid:
+		e["kit_label"] = "%s's Worn Kit" % String(e.get("name", "Cat"))
+	var co := crew_order_for(cid)
+	if not co.is_empty() and String(co.get("ad", "")) != kid:
+		co["ad"] = kid
+		e["build_ad"] = kid
+		_note("EIGHTBALL", "%s's kit manually tweaked: 8-Ball adapted to %s's Worn Kit" % [e["name"], e["name"]])
+
+
+func crew_order_for(cid: int) -> Dictionary:
+	if cid <= 0 or eightball.is_empty():
+		return {}
+	for g in goals():
+		if goal_kind(g) == "gear" and int(g.get("for", 0)) == cid:
+			return g
+	for g in crew_goals():
+		if goal_kind(g) == "gear" and int(g.get("for", 0)) == cid:
+			return g
+	return {}
+
+
+func crew_eightball_on(cid: int) -> bool:
+	var o := crew_order_for(cid)
+	return not o.is_empty() and not bool(o.get("hold", false))
+
+
+func crew_target_ad_id(cid: int) -> String:
+	var o := crew_order_for(cid)
+	if not o.is_empty():
+		return String(o.get("ad", ""))
+	var e := find_crew(cid)
+	if e.is_empty():
+		return ""
+	var bid := String(e.get("build_ad", ""))
+	return bid if bid != "" and not BuildAds.get_ad(bid).is_empty() else ""
+
+
+func crew_target_ad(cid: int) -> Dictionary:
+	var tid := crew_target_ad_id(cid)
+	return BuildAds.get_ad(tid) if tid != "" else {}
+
+
+func set_crew_eightball(cid: int, on: bool) -> bool:
+	var e := find_crew(cid)
+	if e.is_empty():
+		return false
+	if not on:
+		var existing := crew_order_for(cid)
+		if not existing.is_empty():
+			var idx := orders().find(existing)
+			if idx >= 0:
+				remove_order_at(idx)
+		return true
+	if (e.get("equipped", {}) as Dictionary).is_empty() and String(e.get("build_ad", "")) == "":
+		crew_copy_player(cid)
+	var ad_id := String(e.get("build_ad", ""))
+	if ad_id == "" or BuildAds.get_ad(ad_id).is_empty():
+		e["kit_spec"] = _build_cat_kit_spec(e)
+		ad_id = cat_kit_ad_id(cid)
+		e["build_ad"] = ad_id
+	var ok := order_ad(ad_id, cid, 1)
+	var co := crew_order_for(cid)
+	if not co.is_empty() and bool(co.get("hold", false)):
+		for key in ["hold", "paused_until", "paused_power", "why_paused", "fails", "deaths", "adj", "adj_power"]:
+			co.erase(key)
+	if ok and not in_run:
+		hands_dress_crew(cid)
+		_commit()
+	return ok
+
+
+func crew_set_dest_mode(id: int, mode: String) -> void:
+	var e := find_crew(id)
+	if e.is_empty() or not mode in ["fixed", "eb"]:
+		return
+	e["dest_mode"] = mode
+	_commit()
+
+
+func crew_resolve_dest(e: Dictionary) -> String:
+	var cid := int(e.get("id", 0))
+	var dmode := String(e.get("dest_mode", "fixed"))
+	var cf := not eightball.is_empty() and bool(eightball.get("crew_farm", false))
+	if dmode == "eb" or cf:
+		var cp := crew_plan(cid)
+		var pdest := String(cp.get("dest", ""))
+		if WorldDB.DESTINATIONS.has(pdest) and dest_unlocked(pdest):
+			return pdest
+		if not eightball.is_empty():
+			var eg := active_goal("eb")
+			if not eg.is_empty():
+				var ep := goal_plan(eg, 0, true)
+				var edest := String(ep.get("dest", ""))
+				if WorldDB.DESTINATIONS.has(edest) and dest_unlocked(edest):
+					return edest
+	var cur := String(e.get("dest", destination))
+	if WorldDB.DESTINATIONS.has(cur) and dest_unlocked(cur):
+		return cur
+	return destination if dest_unlocked(destination) else "outskirts"
 
 
 func crew_set_dest(id: int, dest: String) -> void:
 	var e := find_crew(id)
-	if e.is_empty() or not WorldDB.DESTINATIONS.has(dest) or not dest_unlocked(dest):
+	if e.is_empty():
 		return
+	if dest == "auto_eb":
+		e["dest_mode"] = "eb"
+		_commit()
+		return
+	if not WorldDB.DESTINATIONS.has(dest) or not dest_unlocked(dest):
+		return
+	e["dest_mode"] = "fixed"
 	e["dest"] = dest
 	_commit()
 
@@ -10800,8 +11329,10 @@ func crew_start_run(id: int, force_seed := 0) -> bool:
 	if (e.get("equipped", {}) as Dictionary).is_empty():
 		crew_copy_player(id)
 	_fix_crew_tanks(e)
-	var dest := String(e.get("dest", destination))
-	if not WorldDB.DESTINATIONS.has(dest) or not dest_unlocked(dest):
+	var dest := crew_resolve_dest(e)
+	if String(e.get("dest_mode", "fixed")) == "eb":
+		e["dest"] = dest
+	elif not WorldDB.DESTINATIONS.has(dest) or not dest_unlocked(dest):
 		dest = destination if dest_unlocked(destination) else "outskirts"
 		e["dest"] = dest
 	var lo := crew_loadout(e)
@@ -10885,6 +11416,9 @@ func _on_crew_sim_completed(cat_id: int, result: Dictionary, tel: Dictionary) ->
 	_note("CREW", "%s finished Shoggoth run at %s: T%.1f (%s), peak %.0f DPS, avg %.0f DPS, %d bosses — %s" % [
 		e["name"], rep["dest"], float(tel["threat_f"]), "EXTRACTED" if bool(rep["ok"]) else "ROASTED",
 		float(tel["peak_dps"]), float(tel["avg_dps"]), int(tel["bosses"]), crew_report_text(rep)])
+	if not in_run and eightball_on():
+		_work_all_build_orders()
+		goals_tick()
 	_check_milestones()
 	_commit()
 
@@ -11137,7 +11671,8 @@ func crew_hold(e: Dictionary, dest: String) -> float:
 	hold += float(tr.get("hold", 0.0))
 	if tr.has("hold_theme") and String(WorldDB.DESTINATIONS.get(dest, {}).get("theme", "")) == String(tr["hold_theme"]):
 		hold += float(tr.get("hold_bonus", 0.0))
-	return maxf(0.0, hold)
+	var kit_h := hold_for_power(kit_power(crew_loadout(e)), dest, true)
+	return maxf(0.0, maxf(hold, kit_h))
 
 
 ## A trait's pace on a trip of `minutes` (Sprinter: the short trips; Nightcat: the long ones).
@@ -12019,7 +12554,7 @@ var _away_five_left := 0.0             # v0.9.98: seconds of the time away the H
 ## a minute in, before a build was chosen. With no run flown on this truck and no build of yours, its countdown
 ## does not start; picking a build starts it, and FIGHT still sends it at once.
 func eightball_waits_for_build() -> bool:
-	return eightball_on() and int(stats.get("runs", 0)) == 0 and my_build().is_empty()
+	return eightball_on() and int(stats.get("runs", 0)) == 0 and my_build().is_empty() and orders().is_empty()
 
 
 func advance_time() -> void:
@@ -12879,7 +13414,10 @@ func order_for_name(for_id: int) -> String:
 
 ## Every recipient an order can have: 0 (you), then the crew's ids.
 func order_recipients() -> Array:
-	return [0]                          # v0.9.29: orders are yours; cats wear no parts
+	var out := [0]
+	for e in crew:
+		out.append(int(e["id"]))
+	return out
 
 
 func _first_cat_id() -> int:
@@ -12887,21 +13425,51 @@ func _first_cat_id() -> int:
 
 
 ## Hand an ad to the 8-Ball for someone (hiring it, free, if it isn't yet). It doesn't switch it on.
-## The same ad for the same recipient isn't listed twice.
-func order_ad(id: String, for_id := 0) -> bool:
+## Cat kit orders live on the main 8-Ball list ("eb") and default to MAX OUT BUILD (keep = true).
+func order_ad(id: String, for_id := 0, keep_max := -1) -> bool:
 	var ad := BuildAds.get_ad(id)
-	for_id = 0                                 # v0.9.29: cats wear no parts; every order is yours
-	if ad.is_empty():
+	if ad.is_empty() or (for_id > 0 and find_crew(for_id).is_empty()):
 		return false
+	for_id = maxi(0, for_id)
 	id = String(ad["id"])                      # (v0.9.24: a retired ad's id is its survivor's)
 	if eightball.is_empty():
 		hire_eightball()
 	_eightball_defaults()
+	var want_keep := (keep_max == 1) if keep_max >= 0 else (for_id > 0)
+	if for_id > 0:
+		var cat_e := find_crew(for_id)
+		cat_e["build_ad"] = id
+		cat_e["kit_label"] = String(ad.get("product", id))
+		var existing := crew_order_for(for_id)
+		if not existing.is_empty():
+			if String(existing.get("ad", "")) == id:
+				if keep_max >= 0:
+					if want_keep:
+						existing["keep"] = true
+					else:
+						existing.erase("keep")
+				_commit()
+				return true
+			existing["ad"] = id
+			if keep_max >= 0:
+				if want_keep:
+					existing["keep"] = true
+				else:
+					existing.erase("keep")
+			elif not existing.has("keep"):
+				existing["keep"] = true
+			_note("EIGHTBALL", "updated %s's order to %s" % [order_for_name(for_id), ad["product"]])
+			notify.emit("Updated %s's 8-Ball target: %s" % [order_for_name(for_id).capitalize(), ad["product"]], UITheme.ACCENT)
+			_commit()
+			return true
 	var l := orders()
 	for o in l:
 		if String(o["ad"]) == id and int(o["for"]) == for_id:
 			return true
-	goal_list(("cat:%d" % for_id) if for_id > 0 else "eb").append({"ad": id, "for": for_id})    # v0.8.4: a cat's build is the crew's (v0.9.11: that cat's own list)
+	var entry := {"ad": id, "for": for_id}
+	if want_keep:
+		entry["keep"] = true
+	goal_list("eb").append(entry)
 	l = orders()
 	var who := order_for_name(for_id)
 	if l.size() == 1:
@@ -13197,7 +13765,7 @@ func _kit_as_ad(parts := {}, tks := []) -> Dictionary:
 ## least one fuel (Lard), at most four fuels and three affixes, no repeats. {} for a bad id.
 func _sanitize_custom_ad(d: Dictionary) -> Dictionary:
 	var id := String(d.get("id", ""))
-	if not id.begins_with("custom_"):
+	if not (id.begins_with("custom_") or id.begins_with("cat_kit_")):
 		return {}
 	var lanes := {}
 	var raw_l: Dictionary = d.get("lanes", {}) if d.get("lanes", {}) is Dictionary else {}
@@ -13508,6 +14076,63 @@ func available_to_owner(it: Dictionary) -> bool:
 	return not it.is_empty()
 
 
+## v0.12.1: Whether a horizontal change (`lane`, `reroll`, `mutate`) on `it` for `(ad, for_id)` conflicts with
+## another wearer (You or another Crew cat) whose kit or target build expects `it` as it stands.
+## Pure vertical upgrades (Tier, +, Quality, Optimize, Temper) never conflict and are shared freely.
+func _shared_item_conflicts(it: Dictionary, ad: Dictionary, for_id: int, kind: String, val: String) -> bool:
+	if it.is_empty():
+		return false
+	var uid := int(it.get("uid", 0))
+	if uid <= 0:
+		return false
+	var slot := item_slot(it)
+	var player_eq: Dictionary = _pig_kit.get("eq", equipped) if _owner > 0 and _pig_kit is Dictionary and not (_pig_kit as Dictionary).is_empty() else equipped
+	if for_id != 0 and int(player_eq.get(slot, 0)) == uid:
+		var mb := my_build()
+		match kind:
+			"lane":
+				var p_lane := String((mb.get("lanes", {}) as Dictionary).get(slot, item_lane(it))) if not mb.is_empty() else item_lane(it)
+				if p_lane != val:
+					return true
+			"mutate":
+				var cur_b := String(it.get("behavior", ""))
+				if cur_b != "" and cur_b != val and (mb.is_empty() or BuildAds.mutations(mb).has(cur_b)):
+					return true
+			"reroll":
+				if mb.is_empty() or ad_musts(mb, slot).has(val):
+					return true
+	for e2 in crew:
+		var cid2 := int(e2.get("id", 0))
+		if cid2 <= 0 or cid2 == for_id:
+			continue
+		if int((e2.get("equipped", {}) as Dictionary).get(slot, 0)) != uid:
+			continue
+		var ad2 := crew_target_ad(cid2)
+		match kind:
+			"lane":
+				var c_lane := String((ad2.get("lanes", {}) as Dictionary).get(slot, item_lane(it))) if not ad2.is_empty() else item_lane(it)
+				if c_lane != val:
+					return true
+			"mutate":
+				var cur_cb := String(it.get("behavior", ""))
+				if cur_cb != "" and cur_cb != val and (ad2.is_empty() or BuildAds.mutations(ad2).has(cur_cb)):
+					return true
+			"reroll":
+				if ad2.is_empty() or ad_musts(ad2, slot).has(val):
+					return true
+	return false
+
+
+func compatible_set_piece_for_ad(it: Dictionary, ad: Dictionary) -> bool:
+	if not available_to_owner(it):
+		return false
+	var slot := item_slot(it)
+	var want_lane := String((ad.get("lanes", {}) as Dictionary).get(slot, ""))
+	if want_lane != "" and item_lane(it) != want_lane and _shared_item_conflicts(it, ad, _owner, "lane", want_lane):
+		return false
+	return true
+
+
 ## Whether an order the part isn't for wants it (crew_fill leaves it for its recipient).
 func reserved_for_other(it: Dictionary, for_id: int) -> bool:
 	for o in orders():
@@ -13589,12 +14214,12 @@ func hands_buy_rolls(ad: Dictionary) -> bool:
 func _build_step(it: Dictionary, ad: Dictionary, slot: String, skip_reroll: Dictionary = {}) -> Dictionary:
 	if it.is_empty() or ad.is_empty():
 		return {}
-	var o := order_goal(String(ad.get("id", "")))
+	var o := order_goal(String(ad.get("id", "")), _owner)
 	var max_out := bool(o.get("keep", false))
 	var special := _is_keystone(it) or is_exotic(it)
 	if not special and slot != BuildAds.key_slot(ad) and (ad.get("lanes", {}) as Dictionary).has(slot):
 		var want := String(ad["lanes"][slot])
-		if want != item_lane(it) and can_reforge(it, want):
+		if want != item_lane(it) and can_reforge(it, want) and not _shared_item_conflicts(it, ad, _owner, "lane", want):
 			return {"kind": "lane", "lane": want, "cost": reforge_cost(it)}
 	if item_tier(it) < order_tier() and can_forge_up(it):
 		return {"kind": "tier", "cost": forge_up_cost(it)}
@@ -13665,14 +14290,30 @@ func order_better_part(uid: int) -> String:
 ## inside 70 seconds.
 func _other_order_keeps(it: Dictionary, ad: Dictionary) -> bool:
 	var slot := item_slot(it)
+	var uid := int(it.get("uid", 0))
+	var sid := item_set(it)
+	var cur_lane := item_lane(it)
 	for o in orders():
 		var id2 := String(o.get("ad", ""))
-		if id2 == String(ad.get("id", "")):
+		if id2 == String(ad.get("id", "")) and int(o.get("for", 0)) == _owner:
 			continue
 		var ad2 := BuildAds.get_ad(id2)
-		if ad2.is_empty() or BuildAds.set_need(ad2, item_set(it)) == 0:
+		if ad2.is_empty() or BuildAds.set_need(ad2, sid) == 0:
 			continue
-		if String((ad2.get("lanes", {}) as Dictionary).get(slot, "")) == item_lane(it):
+		if String((ad2.get("lanes", {}) as Dictionary).get(slot, "")) != cur_lane:
+			continue
+		var ofor := int(o.get("for", 0))
+		var player_eq: Dictionary = _pig_kit.get("eq", equipped) if _owner > 0 and _pig_kit is Dictionary and not (_pig_kit as Dictionary).is_empty() else equipped
+		var covered_elsewhere := stash.any(func(other):
+			var ouid := int(other.get("uid", 0))
+			if ouid == uid or item_set(other) != sid or item_slot(other) != slot or item_lane(other) != cur_lane:
+				return false
+			if part_level(other) >= part_level(it):
+				return true
+			if ofor <= 0 and int(player_eq.get(slot, 0)) == ouid:
+				return true
+			return ofor > 0 and int((find_crew(ofor).get("equipped", {}) as Dictionary).get(slot, 0)) == ouid)
+		if not covered_elsewhere:
 			return true
 	return false
 
@@ -13702,15 +14343,15 @@ func set_craft_kind(kind: String, on: bool) -> void:
 const ORDER_BUDGETS := [0, 10000, 50000, 250000, 1000000]
 
 
-func order_goal(ad_id: String) -> Dictionary:
+func order_goal(ad_id: String, for_id := -1) -> Dictionary:
 	for o in orders():
-		if String(o.get("ad", "")) == ad_id:
+		if String(o.get("ad", "")) == ad_id and (for_id < 0 or int(o.get("for", 0)) == for_id):
 			return o
 	return {}
 
 
-func set_order_cash_cap(ad_id: String, cap: int) -> void:
-	var o := order_goal(ad_id)
+func set_order_cash_cap(ad_id: String, cap: int, for_id := -1) -> void:
+	var o := order_goal(ad_id, for_id)
 	if o.is_empty():
 		return
 	if cap > 0:
@@ -13720,8 +14361,8 @@ func set_order_cash_cap(ad_id: String, cap: int) -> void:
 	_commit()
 
 
-func set_order_keep(ad_id: String, on: bool) -> void:
-	var o := order_goal(ad_id)
+func set_order_keep(ad_id: String, on: bool, for_id := -1) -> void:
+	var o := order_goal(ad_id, for_id)
 	if o.is_empty():
 		return
 	if on:
@@ -13733,7 +14374,7 @@ func set_order_keep(ad_id: String, on: bool) -> void:
 
 
 func _order_budget_left(ad: Dictionary) -> int:
-	var o := order_goal(String(ad.get("id", "")))
+	var o := order_goal(String(ad.get("id", "")), _owner)
 	if o.is_empty() or int(o.get("cash_cap", 0)) <= 0:
 		return -1
 	return maxi(0, int(o["cash_cap"]) - int(o.get("cash_spent", 0)))
@@ -13786,7 +14427,7 @@ func _order_role(it: Dictionary, ad: Dictionary) -> String:
 	if (ad.get("mut", []) as Array).has(String(it.get("behavior", ""))) and String(it.get("behavior", "")) != "":
 		return "mut:%s:%s" % [it["behavior"], slot]      # v0.9.2: the best part with a mutation it seeks is kept too
 	if BuildAds.set_need(ad, item_set(it)) > 0:
-		return "set:%s:%s" % [item_set(it), slot]
+		return "set:%s:%s:%s" % [item_set(it), slot, String(ad["lanes"].get(slot, ""))]
 	return "lane:%s:%s" % [slot, String(ad["lanes"].get(slot, ""))]
 
 
@@ -13987,7 +14628,7 @@ var _plan_kit_depth := 0
 
 
 func _on_plan_kit(ad: Dictionary, cb: Callable) -> Variant:
-	if _plan_kit_depth > 0 or _owner > 0 or ad.is_empty():
+	if _plan_kit_depth > 0 or ad.is_empty():
 		return cb.call()
 	var plan := plan_for_ad(ad)
 	var eq0 := equipped
@@ -14118,21 +14759,20 @@ func _orders_from(raw: Dictionary) -> void:
 				if not cat_l.has(str(id)):
 					cat_l[str(id)] = []
 				cat_l[str(id)].append(g.duplicate(true))
-	# v0.9.29 (F1): cats wear no parts, so a build on a cat's list is yours now (once each)
-	var moved := 0
+	# v0.12.1: cat kit orders live on the main 8-Ball list ("eb") alongside your own orders, keeping their recipient `for`
 	for k in cat_l:
 		var keep := []
 		for g in cat_l[k]:
 			if goal_kind(g) == "gear":
-				g["for"] = 0
-				if not l.any(func(x): return goal_kind(x) == "gear" and String(x["ad"]) == String(g["ad"])):
+				var gfor := int(g.get("for", int(k)))
+				if gfor > 0 and find_crew(gfor).is_empty():
+					continue
+				g["for"] = maxi(0, gfor)
+				if not l.any(func(x): return goal_kind(x) == "gear" and String(x["ad"]) == String(g["ad"]) and int(x.get("for", 0)) == int(g["for"])):
 					l.append(g)
-				moved += 1
 			else:
 				keep.append(g)
 		cat_l[k] = keep
-	if moved > 0:
-		load_notes.append("%d build order%s for your cats became yours: cats wear no parts now (v0.9.29)." % [moved, "s" if moved != 1 else ""])
 	# v0.9.51: one list for the whole crew. A goal from a cat's own list is pinned to that cat; the same
 	# goal on several cats' lists is one goal any cat works.
 	var crew_one := []
@@ -14784,7 +15424,9 @@ func goal_progress(g: Dictionary) -> float:
 		"key":
 			return 1.0 if _owns_keystone(String(g["key"])) else 0.0
 		"gear":
-			var ck := BuildAds.check(BuildAds.get_ad(String(g.get("ad", ""))))
+			var ck = _owner_call(int(g.get("for", 0)), func(): return BuildAds.check(BuildAds.get_ad(String(g.get("ad", "")))))
+			if not (ck is Dictionary):
+				return 0.0
 			return float(ck.get("have", 0)) / maxf(1.0, float(ck.get("total", 1)))
 		"rep":
 			var top := float(Balance.REP_LEVELS[int(g["level"]) - 1])
@@ -15279,6 +15921,13 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				if cp2.has("dest"):
 					# v0.9.90 (B5): and it says what it has put off until the kit can reach it
 					return {"dest": String(cp2["dest"]), "why": String(my_build_status()["why"]) + _waits_text(st.get("waits", [])), "leaf": g, "start": "farm"}
+			elif int(st.get("step", -1)) < 0 and int(g.get("for", 0)) > 0:
+				var fcid := int(g["for"])
+				if cat_build_finished(fcid):
+					return {"blocked": "finished: every piece, roll and temper for %s is maxed" % order_for_name(fcid)}
+				var cp_cat := goal_plan({"kind": "cash", "amount": 2000000000}, depth + 1, for_crew)
+				if cp_cat.has("dest"):
+					return {"dest": String(cp_cat["dest"]), "why": String(cat_build_status(fcid)["why"]) + _waits_text(st.get("waits", [])), "leaf": g, "start": "farm"}
 			# v0.9.84: any other build with nothing left to farm: what it still asks for is bought, so the run
 			# goes where the Sprinkles are (it farmed "better rolls" at the build's home)
 			elif int(st.get("step", -1)) < 0 and (st.get("locked", []) as Array).is_empty():

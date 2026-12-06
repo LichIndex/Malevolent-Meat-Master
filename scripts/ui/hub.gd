@@ -430,8 +430,19 @@ func toggle_eightball() -> void:
 
 ## v0.7.11: the Showroom, on an ad (the Map tab's 8-Ball order links here).
 func showroom_ad(id: String) -> void:
+	if id.begins_with("cat_kit_"):
+		crew_cat(int(id.trim_prefix("cat_kit_")))
+		return
 	show_tab(TAB_SHOWROOM)
 	showroom_tab.show_ad(id)
+
+
+## v0.12.1: jump straight to a Crew cat's kit & telemetry page.
+func crew_cat(cid: int) -> void:
+	show_tab(TAB_CREW)
+	if crew_tab != null:
+		crew_tab.sel_id = cid
+		crew_tab.show_view("kit")
 
 
 ## v0.7.9: a CRAFT page (from the Showroom's links); EXOTICS can name the fuel.

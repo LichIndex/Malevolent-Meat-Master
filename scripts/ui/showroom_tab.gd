@@ -354,8 +354,35 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	if order_for > 0 and GameState.find_crew(order_for).is_empty():
 		order_for = 0
 	_head(k, "ORDER NOW! THE MAGIC 8-BALL FARMS IT FOR YOU (OR A CAT)", UITheme.ACCENT)
-	var plan := GameState.ad_plan(ad)
-	var nxt := GameState.ad_next_step(ad)
+	if not GameState.crew.is_empty():
+		var rrow := HBoxContainer.new()
+		rrow.name = "RecipientRow"
+		rrow.add_theme_constant_override("separation", 8)
+		k.add_child(rrow)
+		var rlbl := UITheme.label("FOR:", 15, UITheme.ACCENT)
+		rlbl.custom_minimum_size = Vector2(44, 0)
+		rrow.add_child(rlbl)
+		var rob := OptionButton.new()
+		rob.name = "OrderRecipient"
+		rob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rob.custom_minimum_size = Vector2(0, 34)
+		rob.focus_mode = Control.FOCUS_NONE
+		rob.add_theme_font_size_override("font_size", 14)
+		var recips := GameState.order_recipients()
+		for rid in recips:
+			if int(rid) <= 0:
+				rob.add_item("YOU (YOUR FLAMETHROWER)")
+			else:
+				var ce := GameState.find_crew(int(rid))
+				rob.add_item("CREW CAT: %s (%s)" % [String(ce.get("name", "CAT")).to_upper(), GameState.crew_kit_name(ce).to_upper()])
+		rob.select(maxi(0, recips.find(order_for)))
+		rob.item_selected.connect(func(idx):
+			order_for = int(recips[clampi(idx, 0, recips.size() - 1)])
+			Sfx.play("ui_click", -8.0)
+			_rebuild())
+		rrow.add_child(rob)
+	var plan: Array = GameState._owner_call(order_for, func(): return GameState.ad_plan(ad))
+	var nxt: Dictionary = GameState._owner_call(order_for, func(): return GameState.ad_next_step(ad))
 	var lines := PackedStringArray()
 	for i in plan.size():
 		var st: Dictionary = plan[i]
@@ -376,8 +403,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	var pt := k.text("\n".join(lines))
 	pt.name = "Plan"
 	pt.add_theme_font_size_override("normal_font_size", 16)
-	k.add_child(_wrap("EACH RUN IT GOES WHERE THE SCARCEST MATERIAL THE BUILD LACKS DROPS, AND BUILDS A PIECE WHEN ITS MATERIALS ARE IN. YOUR LOADOUT IS YOURS: IT FIGHTS WITH WHAT YOU WEAR.", 15, UITheme.TEXT_DIM))
-	# v0.7.12: what the pig (v0.8.2: or the chosen cat) wears against the ad, and PUT IT ON
+	k.add_child(_wrap("EACH RUN IT GOES WHERE THE SCARCEST MATERIAL THE BUILD LACKS DROPS, AND BUILDS A PIECE WHEN ITS MATERIALS ARE IN. SHARED STASH ITEMS UPGRADE IN PLACE; CONFLICTING LANES OR MUTATIONS FORK A SEPARATE COPY.", 15, UITheme.TEXT_DIM))
 	var who := GameState.order_for_name(order_for)
 	var miss := GameState.order_missing({"ad": ad["id"], "for": order_for})
 	var wear := _wrap((("%s WEARS IT: MATCHED." % who) if miss.is_empty() else "%s WEAR%s %s: STILL MISSING %s." % [who, "" if order_for <= 0 else "S", "MOST OF IT" if miss.size() <= 3 else "PART OF IT",
@@ -389,53 +415,53 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	k.add_child(row)
-	# (v0.8.2's FOR: you / a cat went in v0.9.29: cats wear no parts, so every order is yours)
-	order_for = 0
-	var label := "ORDER IT" if order_for <= 0 else "ORDER IT FOR %s" % who
+	var label := "ORDER IT" if order_for <= 0 else "8-BALL FARM FOR %s" % who
 	var tip := "Hand this ad to the Magic 8-Ball for %s (hired for free if it isn't yet). Switch it on with B or on the Map tab." % who.to_lower()
 	if pos == 0:
-		label = "CANCEL ORDER"
+		label = "CANCEL ORDER" if order_for <= 0 else "STOP FARMING FOR %s" % who
 		tip = "Stop farming for this build (the next order on the list takes over, or the 8-Ball goes back to the lowest-reputation turf)."
 	elif pos > 0:
-		label = "TAKE OFF THE LIST (#%d)" % (pos + 1)
-		tip = "It's number %d on the 8-Ball's list: farmed once the ones before it are matched." % (pos + 1)
+		label = ("TAKE OFF THE LIST (#%d)" % (pos + 1)) if order_for <= 0 else ("STOP FARMING FOR %s (#%d)" % [who, pos + 1])
+		tip = "On the 8-Ball's main list (#%d): worked in turn alongside your other goals." % (pos + 1)
+	elif order_for > 0 and not GameState.crew_order_for(order_for).is_empty():
+		label = "SWITCH %s TO THIS BUILD" % who
+		tip = "Switch %s's active 8-Ball build target to %s." % [who.capitalize(), ad["product"]]
 	elif not list.is_empty():
-		label = "ADD TO THE LIST" if order_for <= 0 else "ADD TO THE LIST FOR %s" % who
-		tip = "The 8-Ball is farming for %s: this one comes after the %d order(s) on its list." % [BuildAds.get_ad(list[0])["product"], list.size()]
+		label = "ADD TO THE LIST" if order_for <= 0 else "8-BALL FARM FOR %s" % who
+		tip = "Queue this build on the 8-Ball's list for %s." % who.to_lower()
 	var ob := UITheme.button(label)
 	ob.name = "Order"
 	ob.custom_minimum_size = Vector2(0, 42)
 	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ob.add_theme_font_size_override("font_size", 16)
+	ob.add_theme_font_size_override("font_size", 15)
 	ob.clip_text = true
 	ob.tooltip_text = tip
 	ob.pressed.connect(_on_order.bind(ad["id"]))
 	row.add_child(ob)
-	var po := UITheme.button("EQUIP BEST: THIS BUILD")      # v0.9.17: the one EQUIP BEST
+	var po := UITheme.button("EQUIP BEST: THIS BUILD")
 	po.name = "PutOn"
 	po.custom_minimum_size = Vector2(0, 42)
 	po.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	po.add_theme_font_size_override("font_size", 16)
-	po.disabled = miss.is_empty()
-	po.disabled = miss.is_empty() or (order_for > 0 and GameState.crew_away(GameState.find_crew(order_for)))
-	po.tooltip_text = "Equip the best you have for this build on %s now: its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade and its fuels. Parts someone else wears stay on them." % who.to_lower()
+	po.add_theme_font_size_override("font_size", 15)
+	po.clip_text = true
+	po.disabled = miss.is_empty() and order_for <= 0
+	po.tooltip_text = "Equip the best you have for this build on %s now: its keystone, its lanes (highest tier first), its set pieces, its exotic upgrade and its fuels." % who.to_lower()
 	po.pressed.connect(_on_put_on.bind(ad["id"]))
 	row.add_child(po)
-	# v0.9.7: one click crafts everything the build lacks that you can make and afford now
 	var steps := GameState.craft_for_ad_steps(ad, order_for)
 	var cb := UITheme.button("CRAFT WHAT I CAN" + (" (%d)" % steps if steps > 0 else ""))
 	cb.name = "CraftWhatICan"
 	cb.custom_minimum_size = Vector2(0, 42)
 	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cb.add_theme_font_size_override("font_size", 16)
+	cb.add_theme_font_size_override("font_size", 15)
 	cb.clip_text = true
-	cb.disabled = steps == 0 or (order_for > 0 and GameState.crew_away(GameState.find_crew(order_for)))
+	cb.disabled = steps == 0
 	cb.tooltip_text = "Craft everything this build still lacks for %s that you can make and afford now: set pieces (buying their blueprints with the set's faction's favor), lane parts at your top tier, re-forging set pieces onto the build's lanes, the exotic upgrade and the mutations it seeks. It spends freely (no reserve) and locks what it makes." % who.to_lower()
 	cb.pressed.connect(_on_craft.bind(ad["id"]))
 	row.add_child(cb)
-	if pos >= 0:                                 # v0.8.8: the order's loadout
+	if pos >= 0:
 		var li := GameState.order_loadout_index({"ad": ad["id"], "for": order_for})
-		var lt := "AN ORDER FOR A CAT KEEPS NO LOADOUT." if order_for > 0 \
+		var lt := ("THE 8-BALL AUTO-DRESSES %s AS UPGRADES LAND (NO DOWNGRADES)." % who) if order_for > 0 \
 			else ("ITS LOADOUT, KEPT UP TO DATE WITH THE BEST YOU OWN FOR IT: \"%s\" (LOADOUT TAB)." % String(GameState.loadouts[li]["name"]).to_upper()) if li >= 0 \
 			else "IT KEEPS NO LOADOUT (YOU DELETED IT)." if bool(GameState.orders()[pos].get("loadout_off", false)) \
 			else "ITS LOADOUT APPEARS ON THE LOADOUT TAB IN A MOMENT."
@@ -446,8 +472,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	row2.add_theme_constant_override("separation", 8)
 	k.add_child(row2)
 	row = row2
-	if not GameState.eightball.is_empty():
-		# v0.9.38: WEAR marks this build (once ordered) as the one the 8-Ball dresses you for; AUTO-EQUIP is gone
+	if order_for <= 0 and not GameState.eightball.is_empty():
 		var on_order: bool = GameState.orders().any(func(o): return String(o.get("ad", "")) == String(ad["id"]) and int(o.get("for", 0)) == 0)
 		var auto: bool = on_order and GameState.is_wear_order({"ad": String(ad["id"]), "for": 0})
 		var ae := UITheme.button("MY BUILD: %s" % ("ON" if auto else "OFF"))
@@ -460,7 +485,6 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		ae.add_theme_font_size_override("font_size", 15)
 		ae.tooltip_text = "On: this is MY BUILD (one at a time; order it first). The 8-Ball's runs go for it and the hands raise and dress you by it, as far as HANDS on the Loadout tab allows. Off: it is on the wish list: its pieces are kept when they drop."
 		ae.pressed.connect(func():
-			# v0.9.84: marking a build that would change the kit shows what would change and asks first
 			var mine := GameState.is_wear_order({"ad": String(ad["id"]), "for": 0})
 			var would: Array = [] if mine else GameState.my_build_would_change(String(ad["id"]))
 			if not would.is_empty() and not ae.has_meta("armed"):
@@ -473,6 +497,34 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 			Sfx.play("ui_click", -8.0)
 			_rebuild())
 		row.add_child(ae)
+	elif order_for > 0:
+		var co := GameState.order_goal(String(ad["id"]), order_for)
+		if not co.is_empty():
+			var keep_cat := bool(co.get("keep", false))
+			var kb := UITheme.button("TARGET: MAX OUT BUILD" if keep_cat else "TARGET: STOP WHEN BUILT")
+			kb.name = "CatOrderKeep"
+			kb.toggle_mode = true
+			kb.set_pressed_no_signal(keep_cat)
+			kb.custom_minimum_size = Vector2(0, 42)
+			kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			kb.add_theme_font_size_override("font_size", 15)
+			kb.clip_text = true
+			kb.tooltip_text = "MAX OUT BUILD: also raise +, Malevolent quality, affixes, rolls and max Temper, then yield runs once 100% maxed. STOP WHEN BUILT: finish once all top-tier pieces, fuels and behaviors are on."
+			kb.pressed.connect(func():
+				GameState.set_order_keep(String(ad["id"]), not bool(co.get("keep", false)), order_for)
+				Sfx.play("ui_click", -8.0)
+				_rebuild())
+			row.add_child(kb)
+		var gk := UITheme.button("OPEN %s'S KIT" % who)
+		gk.name = "OpenCatKit"
+		gk.custom_minimum_size = Vector2(0, 42)
+		gk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gk.add_theme_font_size_override("font_size", 15)
+		gk.clip_text = true
+		gk.pressed.connect(func():
+			if hub:
+				hub.crew_cat(order_for))
+		row.add_child(gk)
 
 
 func _on_order(id: String) -> void:
@@ -482,24 +534,22 @@ func _on_order(id: String) -> void:
 		Sfx.play("ui_click", -6.0)
 	else:
 		GameState.order_ad(id, order_for)
+		if order_for > 0 and not GameState.in_run:
+			GameState.hands_dress_crew(order_for)
 		Sfx.play("buy", -6.0)
 	_rebuild()
 
 
 func _on_put_on(id: String) -> void:
 	var ad := BuildAds.get_ad(id)
-	var cat := GameState.find_crew(order_for)
-	if not cat.is_empty() and GameState.crew_away(cat):
-		GameState.blocked("Can't put it on %s: it's out on an expedition." % cat["name"])
-		return
 	var r := GameState.equip_best(order_for, ad)
 	var on: Array = r["on"]
 	if on.is_empty():
-		GameState.notify.emit("Nothing better for the %s in your stash" % ad["product"], UITheme.TEXT_DIM)
+		GameState.notify.emit("Nothing new to change on %s for the %s" % [GameState.order_for_name(order_for).to_lower(), ad["product"]], UITheme.TEXT_DIM)
 	else:
 		Sfx.play("craft", -6.0)
-		GameState.notify.emit("Put on for the %s: %s" % [ad["product"], ", ".join(PackedStringArray(on))], UITheme.GOOD)
-	if String(r.get("held", "")) != "":               # v0.9.7: what someone else's wearing kept off
+		GameState.notify.emit("Put on %s for the %s: %s" % [GameState.order_for_name(order_for).to_lower(), ad["product"], ", ".join(PackedStringArray(on))], UITheme.GOOD)
+	if String(r.get("held", "")) != "":
 		GameState.blocked(String(r["held"]))
 
 

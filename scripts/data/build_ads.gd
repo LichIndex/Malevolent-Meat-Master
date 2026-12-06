@@ -695,6 +695,8 @@ static func lab_value(ad: Dictionary) -> float:
 
 
 static func get_ad(id: String) -> Dictionary:
+	if id.begins_with("cat_kit_"):           # v0.12.1: a crew cat's worn / manually tweaked kit spec
+		return GameState.cat_kit_ad(id)
 	if id.begins_with("custom_"):            # v0.8.8: a build you composed yourself
 		return GameState.custom_ad(id)
 	if RETIRED_ADS.has(id):

@@ -394,28 +394,42 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 			hold["b"] = wb
 			wb.tooltip_text = "MY BUILD: the one build that is yours. The 8-Ball's runs go for it, the hands raise and dress you by it, and EQUIP BEST puts it on."
 			row2.add_child(wb)
+		var gfor := int(g.get("for", 0))
 		var keep := bool(g.get("keep", false))
-		var kb := _btn("MAX OUT BUILD" if keep else "STOP WHEN BUILT", "GoalKeep", func(): G.set_order_keep(String(g["ad"]), not bool(g.get("keep", false))), 0, keep, true)
+		var kb := _btn("MAX OUT BUILD" if keep else "STOP WHEN BUILT", "GoalKeep", func(): G.set_order_keep(String(g["ad"]), not bool(g.get("keep", false)), gfor), 0, keep, true)
 		kb.tooltip_text = "STOP WHEN BUILT: done once all pieces, fuels and behaviors are built at top tier. MAX OUT BUILD: the hands also raise +, Malevolent quality, target affixes, rolls and max Temper—then yield to other goals once 100% maxed."
 		row2.add_child(kb)
-		var see := _btn("AD", "GoalAd", func():
-			if hub:
-				hub.showroom_ad(String(g["ad"])), 40)
-		see.tooltip_text = "See the ad in the Showroom."
-		row2.add_child(see)
+		var is_cat_spec := String(g.get("ad", "")).begins_with("cat_kit_")
+		if not is_cat_spec:
+			var see := _btn("AD", "GoalAd", func():
+				if hub:
+					hub.showroom_ad(String(g["ad"])), 40)
+			see.tooltip_text = "See the ad in the Showroom."
+			row2.add_child(see)
+		if gfor > 0:
+			var see_cat := _btn("CAT", "GoalCat", func():
+				if hub:
+					hub.crew_cat(gfor), 44)
+			see_cat.tooltip_text = "Open %s's kit and telemetry on the Crew tab." % G.order_for_name(gfor).capitalize()
+			row2.add_child(see_cat)
 		var gad := BuildAds.get_ad(String(g["ad"]))
-		var gfor := int(g.get("for", 0))
 		var n_craft := G.craft_for_ad_steps(gad, gfor)
 		var cr := _btn("CRAFT (%d)" % n_craft if n_craft > 0 else "CRAFT", "GoalCraft", func():
 			var made := G.craft_for_ad(gad, gfor)
+			if gfor > 0 and not G.in_run:
+				G.hands_dress_crew(gfor, gad)
 			Sfx.play("craft" if not made.is_empty() else "ui_click", -6.0)
 			G.notify.emit(("Crafted for the %s: %s" % [gad["product"], ", ".join(PackedStringArray(made))]) if not made.is_empty() else "Nothing you can craft for the %s right now" % gad["product"],
 				UITheme.GOOD if not made.is_empty() else UITheme.TEXT_DIM), 0)
 		cr.disabled = n_craft == 0
 		cr.tooltip_text = "CRAFT WHAT I CAN: everything this build still lacks that you can make and afford now."
 		row2.add_child(cr)
-		var lacks: Array = G.ad_match_missing(gad) if not gad.is_empty() else []
-		var ml := UITheme.label(("STILL LACKS: " + ", ".join(PackedStringArray(lacks.map(func(x): return str(x)))).to_upper()) if not lacks.is_empty() else "WHOLE KIT BUILT.", 14, UITheme.TEXT_DIM if not lacks.is_empty() else UITheme.GOOD)
+		var lacks: Array = G.order_missing(g) if not gad.is_empty() else []
+		var done_txt := "WHOLE KIT BUILT."
+		if lacks.is_empty() and gfor > 0 and keep:
+			var cst := G.cat_build_status(gfor)
+			done_txt = "100% MAXED." if bool(cst.get("done", false)) else String(cst.get("why", "WHOLE KIT BUILT.")).to_upper()
+		var ml := UITheme.label(("STILL LACKS: " + ", ".join(PackedStringArray(lacks.map(func(x): return str(x)))).to_upper()) if not lacks.is_empty() else done_txt, 14, UITheme.TEXT_DIM if not lacks.is_empty() else UITheme.GOOD)
 		ml.name = "OrderLacks_%d" % i
 		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(ml)
